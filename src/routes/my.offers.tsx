@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AuthGate } from "@/components/auth-gate";
-import { DashboardHeader } from "@/components/dashboard-header";
+import { DashboardLayout } from "@/components/dashboard-layout";
 import { useAuth } from "@/hooks/use-auth";
 import { StatusBadge } from "./dashboard";
 import { Button } from "@/components/ui/button";
@@ -43,8 +43,7 @@ function Page() {
   };
 
   return (
-    <div className="min-h-screen">
-      <DashboardHeader />
+    <DashboardLayout>
       <div className="mx-auto max-w-5xl px-6 py-10">
         <h1 className="font-display text-3xl font-bold tracking-tight">My offer letters</h1>
         <p className="mt-1 text-muted-foreground">Accept or decline offers, download professional PDFs.</p>
@@ -108,6 +107,6 @@ function Page() {
           )}
         </div>
       </div>
-    </div>
+    </DashboardLayout>
   );
 }

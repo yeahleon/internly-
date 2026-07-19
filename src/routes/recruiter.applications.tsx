@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AuthGate } from "@/components/auth-gate";
-import { DashboardHeader } from "@/components/dashboard-header";
+import { DashboardLayout } from "@/components/dashboard-layout";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "./dashboard";
@@ -60,8 +60,7 @@ function Page() {
   };
 
   return (
-    <div className="min-h-screen">
-      <DashboardHeader />
+    <DashboardLayout>
       <div className="mx-auto max-w-6xl px-6 py-10">
         <h1 className="font-display text-3xl font-bold tracking-tight">Applications</h1>
         <p className="mt-1 text-muted-foreground">Review candidates and issue offer letters in one place.</p>
@@ -134,7 +133,7 @@ function Page() {
       </div>
 
       {offering && <OfferDialog app={offering} onClose={() => setOffering(null)} onDone={() => qc.invalidateQueries({ queryKey: ["rec-apps-full"] })} />}
-    </div>
+    </DashboardLayout>
   );
 }
 

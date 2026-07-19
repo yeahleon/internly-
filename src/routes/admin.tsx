@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AuthGate } from "@/components/auth-gate";
-import { DashboardHeader } from "@/components/dashboard-header";
+import { DashboardLayout } from "@/components/dashboard-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -95,8 +95,7 @@ export function AdminDashboard() {
   const uniqueCompanies = new Set(recruiters.map((r: any) => r.company_name).filter(Boolean)).size;
 
   return (
-    <div className="min-h-screen">
-      <DashboardHeader />
+    <DashboardLayout>
       <div className="mx-auto max-w-7xl px-6 py-10">
         <div className="mb-10">
           <div className="flex items-center gap-2 text-sm text-destructive font-semibold uppercase tracking-wider">
@@ -262,6 +261,6 @@ export function AdminDashboard() {
           </form>
         </DialogContent>
       </Dialog>
-    </div>
+    </DashboardLayout>
   );
 }

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, Award, Briefcase, CheckCircle2, FileCheck, ShieldCheck, Sparkles, Users, Lock, Loader2 } from "lucide-react";
+import { ArrowRight, Award, Lock, Loader2, MonitorPlay, Laptop, Headset, Video } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Button } from "@/components/ui/button";
@@ -172,95 +172,115 @@ function AdminAuthPortal({ user, profile }: { user: any; profile: any }) {
 
 function Landing() {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-white">
       <SiteHeader />
 
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="mx-auto grid max-w-7xl gap-12 px-6 pb-24 pt-20 lg:grid-cols-2 lg:items-center lg:pt-28">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-muted-foreground shadow-sm">
-              <Sparkles className="h-3 w-3 text-accent" />
-              Trusted by students and recruiters worldwide
+      {/* Hero Section */}
+      <section className="bg-brand-yellow pt-12 pb-24 px-6 rounded-b-[3rem] relative z-10 -mt-[80px] pt-[80px]">
+        <div className="mx-auto max-w-7xl pt-8 lg:pt-16">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div className="max-w-2xl">
+              <h1 className="text-5xl md:text-7xl lg:text-[5rem] font-display font-medium text-brand-dark leading-[1.1] tracking-tight">
+                Launch your<br />
+                <span className="inline-flex items-center justify-center bg-brand-dark text-white rounded-full px-8 py-2 pb-3 mt-3 mb-2 leading-none relative">
+                  Career
+                  <svg className="absolute -top-4 -right-6 h-8 w-8 text-brand-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                </span>
+                <br />Faster
+              </h1>
             </div>
-            <h1 className="mt-6 text-5xl font-bold leading-[1.05] tracking-tight md:text-6xl lg:text-7xl">
-              Where careers <span className="font-serif italic text-muted-foreground">quietly</span>{" "}
-              <span className="gradient-text">begin.</span>
-            </h1>
-            <p className="mt-6 max-w-lg text-lg text-muted-foreground">
-              A modern internship portal built for serious talent and serious companies.
-              Apply in one click, receive verifiable offer letters, and earn certificates
-              that anyone can verify in seconds.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg" className="h-12 gap-2 rounded-full px-6">
-                <Link to="/internships">Browse internships <ArrowRight className="h-4 w-4" /></Link>
+            
+            <div className="lg:pl-8 flex flex-col items-start lg:mt-8">
+              <p className="text-brand-dark/80 font-medium max-w-[320px] text-[15px] leading-relaxed mb-8">
+                A modern platform for serious talent. Find internships, stay updated with tech news, and grow your career.
+              </p>
+              <Button asChild className="rounded-full bg-transparent border-2 border-brand-dark text-brand-dark hover:bg-brand-dark hover:text-white px-7 h-12 text-sm font-bold tracking-wide transition-all">
+                <Link to="/internships">Browse Internships <ArrowRight className="ml-2 h-4 w-4 -rotate-45" /></Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="h-12 rounded-full px-6">
-                <Link to="/auth">Post as recruiter</Link>
-              </Button>
-            </div>
-            <div className="mt-10 flex flex-wrap items-center gap-6 text-sm text-muted-foreground">
-              <div className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-accent" /> Free for students</div>
-              <div className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-accent" /> Verifiable credentials</div>
-              <div className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-accent" /> Zero fluff</div>
             </div>
           </div>
-
-          {/* Visual card */}
-          <div className="relative">
-            <div className="surface-card relative overflow-hidden rounded-3xl p-8 shadow-[var(--shadow-lift)]">
-              <div className="mb-6 flex items-center justify-between">
-                <div>
-                  <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Offer letter</div>
-                  <div className="mt-1 font-display text-2xl font-semibold">Software Engineering Intern</div>
-                </div>
-                <div className="rounded-full bg-accent/20 px-3 py-1 text-xs font-semibold text-accent">Verified</div>
-              </div>
-              <div className="rounded-2xl border border-border bg-surface-muted/60 p-6 font-serif text-[15px] leading-relaxed">
-                <p className="text-muted-foreground italic">"Dear Alex, we are delighted to extend an offer for a summer internship at Northwind Labs, starting June 3rd. Your acceptance completes this offer digitally, no printouts required..."</p>
-              </div>
-              <div className="mt-6 grid grid-cols-3 gap-4 text-xs">
-                <Stat label="Stipend" value="$4,800/mo" />
-                <Stat label="Duration" value="12 weeks" />
-                <Stat label="Code" value="OFR-A7C4X9" />
-              </div>
-            </div>
-            <div className="absolute -bottom-6 -right-6 hidden rounded-2xl border border-border bg-surface p-4 shadow-[var(--shadow-elegant)] md:block">
-              <div className="flex items-center gap-2 text-sm font-medium"><Award className="h-4 w-4 text-accent" /> Certificate ready</div>
-            </div>
+          
+          {/* Hero Illustration */}
+          <div className="mt-20 relative w-full max-w-5xl mx-auto flex justify-center">
+             <img src="/hero_illustration.png" alt="Hero Illustration" className="w-full max-w-4xl object-contain drop-shadow-sm mix-blend-multiply" />
           </div>
         </div>
       </section>
 
-      {/* Features */}
-      <section className="mx-auto max-w-7xl px-6 py-20">
-        <div className="max-w-2xl">
-          <h2 className="text-4xl font-bold tracking-tight">Everything you need. Nothing you don't.</h2>
-          <p className="mt-4 text-muted-foreground">An end-to-end internship workflow that respects your time.</p>
-        </div>
-        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          <Feature icon={Briefcase} title="Curated postings" desc="Real internships from real companies. Search by role, location, skills, and stipend." />
-          <Feature icon={Users} title="Two-sided flow" desc="Dedicated dashboards for students and recruiters. No context switching." />
-          <Feature icon={FileCheck} title="Digital offer letters" desc="Generate polished offer letters with a unique code. Students accept in one click." />
-          <Feature icon={Award} title="Signed certificates" desc="Issue completion certificates upon internship end. Every one comes with a public URL." />
-          <Feature icon={ShieldCheck} title="Public verification" desc="Any recruiter or institution can verify credentials in seconds using a certificate code." />
-          <Feature icon={Sparkles} title="Built to last" desc="Row-level security, role separation, and a design system meant for scale." />
+      {/* Stats Section */}
+      <section className="py-24 px-6 max-w-7xl mx-auto relative z-0">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 divide-x divide-border/40 text-center">
+          <Stat value="50k+" label="Active Students" />
+          <Stat value="1k+" label="Top Companies" />
+          <Stat value="5k+" label="Internships" />
+          <Stat value="10k+" label="Offers Sent" />
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="mx-auto max-w-7xl px-6 pb-20">
-        <div className="surface-card overflow-hidden rounded-3xl bg-primary p-12 text-primary-foreground">
-          <div className="grid gap-8 md:grid-cols-2 md:items-center">
-            <div>
-              <h2 className="text-4xl font-bold tracking-tight">Ready when you are.</h2>
-              <p className="mt-3 text-primary-foreground/70">Whether you're hiring your next intern or landing your first role — start in under a minute.</p>
-            </div>
-            <div className="flex flex-wrap gap-3 md:justify-end">
-              <Button asChild size="lg" variant="secondary" className="h-12 rounded-full px-6"><Link to="/auth">I'm a student</Link></Button>
-              <Button asChild size="lg" className="h-12 rounded-full bg-accent px-6 text-accent-foreground hover:bg-accent/90"><Link to="/auth">I'm a recruiter</Link></Button>
-            </div>
+      {/* Smart Education Section */}
+      <section className="bg-brand-beige py-24 px-6 relative overflow-hidden">
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 lg:gap-24 items-center">
+           <div className="flex justify-center lg:justify-end pr-8 relative">
+              <img src="/secondary_illustration.png" alt="Smart Education" className="w-full max-w-lg object-contain mix-blend-multiply" />
+           </div>
+           
+           <div className="max-w-xl">
+             <h2 className="text-4xl md:text-5xl lg:text-[3.5rem] font-display font-medium text-brand-dark leading-[1.1] tracking-tight mb-8">
+               Stay Ahead<br />
+               <span className="relative inline-block mt-3 mb-3">
+                 <span className="relative z-10 px-4">With Tech</span>
+                 <span className="absolute inset-0 border-[3px] border-brand-yellow rounded-[100%] -rotate-3 z-0"></span>
+               </span>
+               {" "}News &<br />
+               Insights
+             </h2>
+             <p className="text-brand-dark/60 leading-relaxed text-[15px] font-medium max-w-md">
+               Get the latest tech news, industry trends, and insights delivered alongside the best internship opportunities to help you stand out.
+             </p>
+           </div>
+        </div>
+      </section>
+
+      {/* Features Section */}
+      <section className="py-24 px-6 max-w-7xl mx-auto">
+        <div className="grid lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-1 bg-brand-dark rounded-[2rem] p-10 flex flex-col justify-between items-start text-white shadow-xl min-h-[360px]">
+             <div>
+                <h3 className="text-4xl lg:text-[2.5rem] font-display font-medium leading-[1.1] mb-2 tracking-tight">
+                  Our <span className="font-serif italic text-brand-yellow text-4xl">Features</span><br />
+                  Special For you
+                </h3>
+             </div>
+             <Button className="rounded-full bg-brand-yellow text-brand-dark hover:bg-brand-yellow/90 px-7 h-12 text-sm font-bold tracking-wide mt-12 transition-all">
+               See All Features <ArrowRight className="ml-2 h-4 w-4 -rotate-45" />
+             </Button>
+          </div>
+          
+          <div className="lg:col-span-2 grid sm:grid-cols-2 gap-6">
+             <FeatureCard 
+               icon={<Award strokeWidth={1.5} className="w-7 h-7" />}
+               title="Top Internships" 
+               desc="Discover exclusive internships from top tech companies worldwide and apply easily."
+               bgColor="bg-white border-brand-dark/10 shadow-sm"
+             />
+             <FeatureCard 
+               icon={<MonitorPlay strokeWidth={1.5} className="w-7 h-7" />}
+               title="Tech News & Trends" 
+               desc="Stay updated with the latest in technology, programming, and AI."
+               bgColor="bg-white border-brand-dark/10 shadow-sm"
+             />
+             <FeatureCard 
+               icon={<Headset strokeWidth={1.5} className="w-7 h-7" />}
+               title="Easy Applications" 
+               desc="Apply to your dream roles with a single click using your comprehensive profile."
+               bgColor="bg-white border-brand-dark/10 shadow-sm"
+             />
+             <FeatureCard 
+               icon={<Video strokeWidth={1.5} className="w-7 h-7" />}
+               title="Career Resources" 
+               desc="Access guides, interview prep, and tools designed to boost your professional growth."
+               bgColor="bg-white border-brand-dark/10 shadow-sm"
+             />
           </div>
         </div>
       </section>
@@ -270,23 +290,23 @@ function Landing() {
   );
 }
 
-function Feature({ icon: Icon, title, desc }: { icon: typeof Briefcase; title: string; desc: string }) {
+function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="surface-card p-6 transition-all hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]">
-      <div className="grid h-10 w-10 place-items-center rounded-lg bg-accent/15 text-accent">
-        <Icon className="h-5 w-5" />
-      </div>
-      <h3 className="mt-4 font-display text-lg font-semibold">{title}</h3>
-      <p className="mt-2 text-sm text-muted-foreground">{desc}</p>
+    <div className="flex flex-col items-center justify-center p-4">
+      <div className="text-4xl md:text-5xl font-display font-bold text-brand-dark mb-3 tracking-tight">{value}</div>
+      <div className="text-xs font-semibold text-brand-dark/40 uppercase tracking-widest">{label}</div>
     </div>
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function FeatureCard({ icon, title, desc, bgColor }: { icon: React.ReactNode, title: string, desc: string, bgColor: string }) {
   return (
-    <div className="rounded-lg border border-border bg-surface p-3">
-      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
-      <div className="mt-1 font-display font-semibold">{value}</div>
+    <div className={`${bgColor} rounded-[2rem] p-8 hover:-translate-y-1 transition-transform border border-transparent flex flex-col items-start`}>
+       <div className="w-14 h-14 rounded-2xl bg-brand-yellow/20 flex items-center justify-center text-brand-dark mb-8">
+         {icon}
+       </div>
+       <h4 className="text-xl font-display font-semibold text-brand-dark mb-3">{title}</h4>
+       <p className="text-brand-dark/50 text-sm leading-relaxed font-medium">{desc}</p>
     </div>
   );
 }

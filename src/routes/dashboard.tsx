@@ -2,7 +2,7 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AuthGate } from "@/components/auth-gate";
-import { DashboardHeader } from "@/components/dashboard-header";
+import { DashboardLayout } from "@/components/dashboard-layout";
 import { useAuth } from "@/hooks/use-auth";
 import { 
   Briefcase, FileText, Award, PlusCircle, Users, Sparkles, 
@@ -25,16 +25,10 @@ function Dashboard() {
   const { profile, user, isStudent, isRecruiter } = useAuth();
 
   return (
-    <div className="min-h-screen bg-slate-50/50">
-      <DashboardHeader />
-      <div className="mx-auto max-w-7xl px-6 py-10">
-        
-        {/* Main Dashboard Layout Grid */}
-        {isStudent && <StudentDashboard userId={user!.id} profile={profile} />}
-        {isRecruiter && <RecruiterDashboard userId={user!.id} profile={profile} />}
-        
-      </div>
-    </div>
+    <DashboardLayout>
+      {isStudent && <StudentDashboard userId={user!.id} profile={profile} />}
+      {isRecruiter && <RecruiterDashboard userId={user!.id} profile={profile} />}
+    </DashboardLayout>
   );
 }
 
@@ -79,200 +73,97 @@ function StudentDashboard({ userId, profile }: { userId: string; profile: any })
   const todoCount = (skillsMissing ? 1 : 0) + (profileIncomplete ? 1 : 0) + 1; // Always show experience missing as 1
 
   return (
-    <div className="grid gap-8 lg:grid-cols-4">
+    <div id="view-home" className="view active">
+      <div className="greeting">
+        <h1>Good evening, {profile?.full_name ? profile.full_name.split(" ")[0] : "Student"}</h1>
+        <div className="date">{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</div>
+      </div>
+
+      <div className="kpi-row">
+        <div className="kpi"><div className="kpi-top"><div className="kpi-icon"><svg className="dash-icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div><span className="kpi-trend">+1 this week</span></div><div className="kpi-num">{apps.length}</div><div className="kpi-cap">Active applications</div></div>
+        <div className="kpi"><div className="kpi-top"><div className="kpi-icon"><svg className="dash-icon" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg></div><span className="kpi-trend">0 this week</span></div><div className="kpi-num">{offers.length}</div><div className="kpi-cap">Pending Offers</div></div>
+        <div className="kpi"><div className="kpi-top"><div className="kpi-icon"><svg className="dash-icon" viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/></svg></div><span className="kpi-trend">+0 today</span></div><div className="kpi-num">{certs.length}</div><div className="kpi-cap">Certificates</div></div>
+        <div className="kpi"><div className="kpi-top"><div className="kpi-icon"><svg className="dash-icon" viewBox="0 0 24 24"><path d="M2.05 12a9.94 9.94 0 0119.9 0"/><circle cx="12" cy="12" r="3"/></svg></div><span className="kpi-trend">+12%</span></div><div className="kpi-num">{todoCount}</div><div className="kpi-cap">Profile tasks</div></div>
+      </div>
+
+      <div className="body-grid">
+        <div className="main-col">
+
+          <div className="panel">
+            <div className="panel-head">
+              <div><h2>Recommended for you</h2><div className="sub">A preview — see the full list in Internships</div></div>
+              <Link to="/internships" className="panel-link">View all <svg className="dash-icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></Link>
+            </div>
+            <div className="intern-list">
+              {recsLoading ? (
+                <div className="py-8 text-center text-muted-2">Fetching recommendations...</div>
+              ) : recommended.length === 0 ? (
+                <div className="py-8 text-center text-muted-2">No active internships.</div>
+              ) : (
+                recommended.map((i: any) => (
+                  <div className="intern-row" key={i.id}>
+                    <div className="intern-mark">{i.company?.substring(0,2).toUpperCase()}</div>
+                    <div className="intern-info">
+                      <div className="intern-role">{i.title}</div>
+                      <div className="intern-meta">{i.company} · {i.location} · {i.duration}</div>
+                      <div className="intern-tags-inline"><span className="tag match">90% match</span></div>
+                    </div>
+                    <div className="intern-right">
+                      <div className="intern-stipend">{i.stipend || "Unpaid"}</div>
+                      <Link to="/internships/$id" params={{ id: i.id }} className="btn-mini">Apply <svg className="dash-icon" style={{width:11,height:11}} viewBox="0 0 24 24"><path d="M7 17L17 7M7 7h10v10"/></svg></Link>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+
+          <div className="panel">
+            <div className="panel-head">
+              <div><h2>Your applications</h2><div className="sub">A preview — manage everything in Applications</div></div>
+              <Link to="/my/applications" className="panel-link">View all <svg className="dash-icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></Link>
+            </div>
+            <div className="stage-track">
+              <div className="stage"><div className="stage-dot-row"><div className="stage-dot">{apps.filter((a:any) => a.status === 'applied').length}</div><div><div className="stage-name">Applied</div><div className="stage-count">Awaiting review</div></div></div></div>
+              <div className="stage"><div className="stage-dot-row"><div className="stage-dot">{apps.filter((a:any) => a.status === 'interviewing').length}</div><div><div className="stage-name">Screening</div><div className="stage-count">Recruiter review</div></div></div></div>
+              <div className="stage"><div className="stage-dot-row"><div className="stage-dot">{apps.filter((a:any) => a.status === 'offer_extended').length}</div><div><div className="stage-name">Offer</div><div className="stage-count">Decision pending</div></div></div></div>
+              <div className="stage"><div className="stage-dot-row"><div className="stage-dot">{apps.filter((a:any) => a.status === 'accepted' || a.status === 'rejected').length}</div><div><div className="stage-name">Decided</div><div className="stage-count">Accepted/Rejected</div></div></div></div>
+            </div>
+            {apps.slice(0, 3).map((a: any) => (
+              <div className="app-mini" key={a.id}>
+                <div className="intern-mark">{a.internships?.company?.substring(0,2).toUpperCase()}</div>
+                <div><div className="app-role-sm">{a.internships?.title}</div><div className="app-company-sm">{a.internships?.company}</div></div>
+                <span className={`status-pill ${a.status === 'applied' ? 'wait' : a.status === 'rejected' ? 'danger' : 'good'}`}>{a.status.replace('_', ' ')}</span>
+              </div>
+            ))}
+            {apps.length === 0 && <div className="py-8 text-center text-muted-2" style={{borderTop: '1px solid var(--line)'}}>No applications submitted.</div>}
+          </div>
+
+        </div>
+
+        <div className="rail">
+          <div className="rail-card">
+            <div className="profile-widget">
+              <div className="ring-mini">
+                <svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" stroke="#EBE2CC" strokeWidth="7" fill="none"/><circle cx="32" cy="32" r="27" stroke="#F2B544" strokeWidth="7" fill="none" strokeDasharray="170" strokeDashoffset={profileIncomplete ? "80" : "20"} strokeLinecap="round"/></svg>
+                <div className="ring-mini-label">{profileIncomplete ? '60%' : '95%'}</div>
+              </div>
+              <div>
+                <h3 style={{marginBottom: 2}}>Profile strength</h3>
+                <div className="profile-todo">{profileIncomplete ? 'Add missing details' : 'Looking great!'}</div>
+                <div className="profile-cta" onClick={() => setProfileOpen(true)}>Edit profile <svg className="dash-icon" style={{width:11,height:11}} viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+              </div>
+            </div>
+          </div>
+
+          <div className="rail-dark">
+            <h3>Career resources, built for interns</h3>
+            <p>Guides, mock interviews, and portfolio reviews from industry pros.</p>
+            <div className="go">Explore resources <svg className="dash-icon" style={{width:12,height:12}} viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+          </div>
+        </div>
+      </div>
       
-      {/* Left Sidebar Column - To-Do Checklist & Resume Summary */}
-      <div className="lg:col-span-1 space-y-6">
-        
-        {/* To-Do Checklist (Competitor Style) */}
-        <div className="surface-card p-5 border border-border/80 shadow-[var(--shadow-lift)] bg-card rounded-3xl">
-          <div className="flex items-center justify-between border-b border-border pb-3 mb-4">
-            <h3 className="font-display font-bold text-sm tracking-tight text-slate-800">To-do list ({todoCount})</h3>
-            <span className="text-[10px] font-bold bg-amber-100 text-amber-800 rounded px-1.5 py-0.5 uppercase tracking-wide">
-              Action Required
-            </span>
-          </div>
-
-          <div className="space-y-4">
-            {/* Download App checklist */}
-            <div className="flex items-start gap-3 text-xs leading-relaxed">
-              <div className="p-1 rounded-lg bg-teal-50 text-teal-600 shrink-0"><CheckCircle2 className="h-4 w-4" /></div>
-              <div>
-                <p className="font-semibold text-slate-800">Explore Internly Mobile</p>
-                <p className="text-muted-foreground mt-0.5">Quick notifications on employer status changes.</p>
-              </div>
-            </div>
-
-            {/* Skills missing checklist */}
-            <button 
-              onClick={() => setProfileOpen(true)}
-              className="flex items-start text-left gap-3 text-xs leading-relaxed w-full hover:bg-slate-50 p-1.5 -m-1.5 rounded-xl transition-colors"
-            >
-              <div className={`p-1 rounded-lg shrink-0 ${skillsMissing ? "bg-amber-50 text-amber-600" : "bg-green-50 text-green-600"}`}>
-                {skillsMissing ? <AlertCircle className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
-              </div>
-              <div>
-                <p className="font-semibold text-slate-800">{skillsMissing ? "Skills missing" : "Skills added"}</p>
-                <p className="text-muted-foreground mt-0.5">{skillsMissing ? "Add core technical skills to stand out." : "Your expertise is visible to hiring companies."}</p>
-              </div>
-            </button>
-
-            {/* Experience missing checklist */}
-            <button 
-              onClick={() => setProfileOpen(true)}
-              className="flex items-start text-left gap-3 text-xs leading-relaxed w-full hover:bg-slate-50 p-1.5 -m-1.5 rounded-xl transition-colors"
-            >
-              <div className="p-1 rounded-lg bg-amber-50 text-amber-600 shrink-0"><AlertCircle className="h-4 w-4" /></div>
-              <div>
-                <p className="font-semibold text-slate-800">Experience missing</p>
-                <p className="text-muted-foreground mt-0.5">Add relevant academic or work projects to your resume profile.</p>
-              </div>
-            </button>
-          </div>
-        </div>
-
-        {/* Dynamic Profile Card Sidebar */}
-        <ProfileCard profile={profile} onEdit={() => setProfileOpen(true)} />
-      </div>
-
-      {/* Right Content Column - Greeting, Recommended Internships & Tracker */}
-      <div className="lg:col-span-3 space-y-8">
-        
-        {/* Greetings */}
-        <div>
-          <h1 className="font-display text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
-            Hi, {profile?.full_name ? profile.full_name.split(" ")[0] : "Student"}! 👋
-          </h1>
-          <p className="text-slate-500 mt-1.5 font-medium text-base">Let's help you land your dream career.</p>
-        </div>
-
-        {/* Stats Row */}
-        <div className="grid gap-4 grid-cols-3">
-          <Link to="/my/applications" className="surface-card p-5 border border-border/80 shadow-sm bg-card transition-all hover:shadow-[var(--shadow-lift)] hover:-translate-y-0.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Applications</span>
-              <FileText className="h-4 w-4 text-accent" />
-            </div>
-            <div className="mt-2 font-display text-3xl font-extrabold text-slate-950">{apps.length}</div>
-          </Link>
-          <Link to="/my/offers" className="surface-card p-5 border border-border/80 shadow-sm bg-card transition-all hover:shadow-[var(--shadow-lift)] hover:-translate-y-0.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Offers</span>
-              <Sparkles className="h-4 w-4 text-accent" />
-            </div>
-            <div className="mt-2 font-display text-3xl font-extrabold text-slate-950">{offers.length}</div>
-          </Link>
-          <Link to="/my/certificates" className="surface-card p-5 border border-border/80 shadow-sm bg-card transition-all hover:shadow-[var(--shadow-lift)] hover:-translate-y-0.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Certificates</span>
-              <Award className="h-4 w-4 text-accent" />
-            </div>
-            <div className="mt-2 font-display text-3xl font-extrabold text-slate-950">{certs.length}</div>
-          </Link>
-        </div>
-
-        {/* Trending / Recommended Jobs section (Internshala Style) */}
-        <div>
-          <div className="flex items-center justify-between mb-4 border-b border-border pb-2">
-            <h2 className="font-display font-bold text-xl text-slate-900 tracking-tight flex items-center gap-1.5">
-              Recommended for you <span className="text-xs font-semibold px-2 py-0.5 bg-indigo-50 border border-indigo-100 text-indigo-700 rounded-full font-sans">Active</span>
-            </h2>
-            <Link to="/internships" className="text-xs font-semibold text-accent hover:underline flex items-center gap-0.5">
-              Browse all <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-
-          {recsLoading ? (
-            <div className="py-12 text-center text-muted-foreground">Fetching recommendations...</div>
-          ) : recommended.length === 0 ? (
-            <div className="surface-card py-10 text-center text-muted-foreground border border-dashed rounded-3xl">
-              No internships active at this moment. Check back soon!
-            </div>
-          ) : (
-            <div className="grid gap-4 md:grid-cols-3">
-              {recommended.map((i: any) => (
-                <div key={i.id} className="surface-card p-5 border border-border/85 shadow-sm bg-card hover:shadow-md transition-shadow relative flex flex-col justify-between min-h-[220px]">
-                  <div>
-                    {/* Badge */}
-                    <div className="flex items-center gap-1 text-[10px] font-bold text-teal-600 uppercase tracking-wide mb-2.5">
-                      <Sparkle className="h-3.5 w-3.5 shrink-0 fill-teal-600" /> Actively Hiring
-                    </div>
-                    {/* Role / Company */}
-                    <h3 className="font-display font-bold text-base text-slate-900 tracking-tight leading-snug line-clamp-1">{i.title}</h3>
-                    <p className="text-xs text-muted-foreground font-semibold mt-0.5">{i.company}</p>
-
-                    {/* Meta info list */}
-                    <div className="mt-4 space-y-1.5 text-xs text-slate-500 font-medium">
-                      <div className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 text-slate-400" /> {i.location} ({i.work_mode})</div>
-                      {i.stipend && <div className="flex items-center gap-1.5">💵 {i.stipend}</div>}
-                      {i.duration && <div className="flex items-center gap-1.5">⏱️ {i.duration}</div>}
-                    </div>
-                  </div>
-
-                  <div className="mt-5 border-t border-slate-100 pt-3 flex justify-end">
-                    <Link to="/internships/$id" params={{ id: i.id }} className="text-xs font-bold text-accent hover:text-accent-foreground hover:underline flex items-center gap-0.5">
-                      View details <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Dashboard Recent Activity lists */}
-        <div className="grid gap-6 md:grid-cols-2">
-          
-          {/* Applications list */}
-          <div className="surface-card p-6 bg-card border border-border/80 shadow-sm rounded-3xl">
-            <div className="mb-4 flex items-center justify-between border-b border-border pb-2.5">
-              <h2 className="font-display text-lg font-bold text-slate-800">Recent Applications</h2>
-              <Link to="/my/applications" className="text-xs text-muted-foreground hover:text-foreground">View all</Link>
-            </div>
-            {apps.length === 0 ? (
-              <EmptyState msg="No applications submitted." cta={{ label: "Browse Internships", href: "/internships" }} />
-            ) : (
-              <ul className="divide-y divide-border">
-                {apps.slice(0, 4).map((a: any) => (
-                  <li key={a.id} className="flex items-center justify-between py-3">
-                    <div>
-                      <div className="font-semibold text-slate-800 text-sm">{a.internships?.title}</div>
-                      <div className="text-xs text-muted-foreground mt-0.5">{a.internships?.company}</div>
-                    </div>
-                    <StatusBadge status={a.status} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          {/* Offers list */}
-          <div className="surface-card p-6 bg-card border border-border/80 shadow-sm rounded-3xl">
-            <div className="mb-4 flex items-center justify-between border-b border-border pb-2.5">
-              <h2 className="font-display text-lg font-bold text-slate-800">Pending Offers</h2>
-              <Link to="/my/offers" className="text-xs text-muted-foreground hover:text-foreground">View all</Link>
-            </div>
-            {offers.filter((o: any) => o.status === "pending").length === 0 ? (
-              <EmptyState msg="No pending offers." />
-            ) : (
-              <ul className="divide-y divide-border">
-                {offers.filter((o: any) => o.status === "pending").slice(0, 4).map((o: any) => (
-                  <li key={o.id} className="flex items-center justify-between py-3">
-                    <div>
-                      <div className="font-semibold text-slate-800 text-sm">{o.position}</div>
-                      <div className="text-xs text-muted-foreground mt-0.5">{o.company_name} · {o.offer_code}</div>
-                    </div>
-                    <Link to="/my/offers" className="text-xs font-bold text-accent hover:underline">Review →</Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </div>
-
-      </div>
-
-      {/* Global Student Profile Modal */}
       <ProfileEditModal open={profileOpen} onClose={() => setProfileOpen(false)} profile={profile} userId={userId} />
     </div>
   );
@@ -305,102 +196,58 @@ function RecruiterDashboard({ userId, profile }: { userId: string; profile: any 
   ];
 
   return (
-    <div className="grid gap-8 lg:grid-cols-4">
-      {/* Left Sidebar Recruiter Info Card */}
-      <div className="lg:col-span-1 space-y-6">
-        {/* Recruiter To-do Card */}
-        <div className="surface-card p-5 border border-border/80 shadow-[var(--shadow-lift)] bg-card rounded-3xl">
-          <div className="flex items-center justify-between border-b border-border pb-3 mb-4">
-            <h3 className="font-display font-bold text-sm tracking-tight text-slate-800">Recruiter To-Do</h3>
-            <span className="text-[9px] font-bold bg-indigo-50 border border-indigo-100 text-indigo-700 rounded px-1.5 py-0.5 uppercase tracking-wide">
-              Manage Portal
-            </span>
-          </div>
-
-          <div className="space-y-4">
-            <Link to="/recruiter/new" className="flex items-center gap-3 text-xs leading-relaxed w-full hover:bg-slate-50 p-2 rounded-xl transition-colors">
-              <div className="p-1 rounded-lg bg-teal-50 text-teal-600 shrink-0"><PlusCircle className="h-4 w-4" /></div>
-              <div>
-                <p className="font-semibold text-slate-800">Post new job</p>
-                <p className="text-muted-foreground mt-0.5">Share new internships.</p>
-              </div>
-            </Link>
-
-            <Link to="/recruiter/applications" className="flex items-center gap-3 text-xs leading-relaxed w-full hover:bg-slate-50 p-2 rounded-xl transition-colors">
-              <div className="p-1 rounded-lg bg-indigo-50 text-indigo-600 shrink-0"><Users className="h-4 w-4" /></div>
-              <div>
-                <p className="font-semibold text-slate-800">Review candidates</p>
-                <p className="text-muted-foreground mt-0.5">Issue offers and review resumes.</p>
-              </div>
-            </Link>
-          </div>
-        </div>
-
-        {/* Dynamic Profile Card Sidebar */}
-        <ProfileCard profile={profile} onEdit={() => setProfileOpen(true)} />
+    <div id="view-home" className="view active">
+      <div className="greeting">
+        <h1>Hi, {profile?.full_name ? profile.full_name.split(" ")[0] : "Recruiter"} 👋</h1>
+        <div className="date">{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</div>
       </div>
 
-      {/* Right Main Recruiter Section */}
-      <div className="lg:col-span-3 space-y-8">
-        
-        {/* Recruiter Header */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="font-display text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
-              Hi, {profile?.full_name ? profile.full_name.split(" ")[0] : "Recruiter"}! 👋
-            </h1>
-            <p className="text-slate-500 mt-1.5 font-medium text-base">Manage your active candidate pool and positions.</p>
-          </div>
-          
-          <div className="flex flex-wrap gap-2">
-            <Link to="/recruiter/new" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-bold text-primary-foreground hover:bg-primary/90 transition-all shadow-sm">
-              <PlusCircle className="h-4 w-4" /> Post Internship
-            </Link>
-            <Link to="/recruiter/certificates" className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-all shadow-sm">
-              <Award className="h-4 w-4" /> Issue Certificate
-            </Link>
-          </div>
-        </div>
-
-        {/* Recruiter Stats Row */}
-        <div className="grid gap-4 md:grid-cols-2">
-          {stats.map((s) => (
-            <Link key={s.label} to={s.href} className="surface-card p-6 border border-border/80 bg-card shadow-sm hover:shadow-[var(--shadow-lift)] transition-all hover:-translate-y-0.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{s.label}</span>
-                <s.icon className="h-4 w-4 text-accent" />
-              </div>
-              <div className="mt-3 font-display text-3xl font-extrabold text-slate-950">{s.value}</div>
-            </Link>
-          ))}
-        </div>
-
-        {/* Recruiter Applications Card */}
-        <div className="surface-card p-6 bg-card border border-border/80 shadow-sm rounded-3xl">
-          <div className="mb-4 flex items-center justify-between border-b border-border pb-2.5">
-            <h2 className="font-display text-lg font-bold text-slate-800">Recent Applications Received</h2>
-            <Link to="/recruiter/applications" className="text-xs text-muted-foreground hover:text-foreground font-semibold">Manage applications</Link>
-          </div>
-          {apps.length === 0 ? (
-            <EmptyState msg="No applications received yet. Try posting a new opening." cta={{ label: "Post New", href: "/recruiter/new" }} />
-          ) : (
-            <ul className="divide-y divide-border">
-              {apps.slice(0, 5).map((a: any) => (
-                <li key={a.id} className="flex items-center justify-between py-3.5">
-                  <div>
-                    <div className="font-semibold text-slate-800 text-sm">{a.profiles?.full_name || a.profiles?.email}</div>
-                    <div className="text-xs text-muted-foreground mt-0.5">Applied for {a.internships?.title}</div>
-                  </div>
-                  <StatusBadge status={a.status} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
+      <div className="kpi-row">
+        <div className="kpi"><div className="kpi-top"><div className="kpi-icon"><svg className="dash-icon" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2" /></svg></div><span className="kpi-trend">Active</span></div><div className="kpi-num">{postings.filter((p: any) => p.is_active).length}</div><div className="kpi-cap">Job Postings</div></div>
+        <div className="kpi"><div className="kpi-top"><div className="kpi-icon"><svg className="dash-icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div><span className="kpi-trend">+10%</span></div><div className="kpi-num">{apps.length}</div><div className="kpi-cap">Total Candidates</div></div>
       </div>
 
-      {/* Recruiter Profile Modal */}
+      <div className="body-grid">
+        <div className="main-col">
+          <div className="panel">
+            <div className="panel-head">
+              <div><h2>Recent Applications Received</h2><div className="sub">Review your latest candidates</div></div>
+              <Link to="/recruiter/applications" className="panel-link">Manage <svg className="dash-icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></Link>
+            </div>
+            {apps.length === 0 ? (
+               <div className="py-8 text-center text-muted-2" style={{borderTop: '1px solid var(--line)'}}>No applications received yet.</div>
+            ) : (
+               apps.slice(0, 5).map((a: any) => (
+                 <div className="app-mini" key={a.id}>
+                   <div className="intern-mark">{a.profiles?.full_name?.substring(0,2).toUpperCase()}</div>
+                   <div><div className="app-role-sm">{a.profiles?.full_name}</div><div className="app-company-sm">Applied for {a.internships?.title}</div></div>
+                   <span className={`status-pill ${a.status === 'applied' ? 'wait' : 'info'}`}>{a.status.replace('_', ' ')}</span>
+                 </div>
+               ))
+            )}
+          </div>
+        </div>
+        <div className="rail">
+          <div className="rail-card">
+            <h3 style={{marginBottom: 2}}>Recruiter Actions</h3>
+            <div className="sub">Manage your portal</div>
+            <Link to="/recruiter/new" className="mini-item">
+              <span className="mini-tag">New</span>
+              <div><div className="mini-title">Post Internship</div><div className="mini-sub">Share new opportunities.</div></div>
+            </Link>
+            <Link to="/recruiter/certificates" className="mini-item">
+              <span className="mini-tag">Cert</span>
+              <div><div className="mini-title">Issue Certificate</div><div className="mini-sub">Reward candidate efforts.</div></div>
+            </Link>
+          </div>
+          <div className="rail-dark" style={{cursor: 'pointer'}} onClick={() => setProfileOpen(true)}>
+            <h3>Update Company Profile</h3>
+            <p>Ensure candidates see the most accurate info about your brand.</p>
+            <div className="go">Edit Profile <svg className="dash-icon" style={{width:12,height:12}} viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+          </div>
+        </div>
+      </div>
+
       <ProfileEditModal open={profileOpen} onClose={() => setProfileOpen(false)} profile={profile} userId={userId} />
     </div>
   );
@@ -414,71 +261,71 @@ function ProfileCard({ profile, onEdit }: { profile: any; onEdit: () => void }) 
   const isStudent = profile.role === "student";
 
   return (
-    <div className="surface-card overflow-hidden rounded-3xl border border-border/80 shadow-sm transition-all hover:shadow-md bg-card">
+    <div className="surface-card overflow-hidden rounded-3xl border border-brand-dark/10 shadow-sm transition-all bg-white relative">
       {/* Decorative cover header */}
-      <div className="h-16 bg-slate-50 relative" />
+      <div className="h-20 bg-brand-yellow/30 border-b border-brand-dark/5" />
 
       {/* Main card info wrapper */}
       <div className="px-5 pb-5 pt-0 relative">
         {/* User avatar overlapping header */}
         <div className="flex justify-between items-end mb-3">
-          <div className="mt-[-28px] relative">
-            <div className="grid h-14 w-14 place-items-center rounded-2xl bg-indigo-600 text-white font-display font-bold text-xl border-2 border-card shadow-sm uppercase">
+          <div className="mt-[-32px] relative">
+            <div className="grid h-16 w-16 place-items-center rounded-2xl bg-brand-dark text-white font-display font-bold text-2xl border-[3px] border-white shadow-sm uppercase">
               {profile.full_name ? profile.full_name[0] : (profile.email ? profile.email[0] : "?")}
             </div>
           </div>
-          <Button variant="ghost" size="sm" onClick={onEdit} className="h-7 text-[10px] font-bold text-accent hover:text-accent-foreground hover:bg-slate-50 rounded-xl px-2">
-            <Pencil className="h-3 w-3 mr-1" /> Edit Profile
+          <Button variant="ghost" size="sm" onClick={onEdit} className="h-8 text-[11px] font-bold text-brand-dark/70 hover:text-brand-dark hover:bg-brand-beige rounded-xl px-3 border border-transparent hover:border-brand-dark/10">
+            <Pencil className="h-3 w-3 mr-1.5" /> Edit
           </Button>
         </div>
 
         {/* User Header Details */}
         <div className="space-y-1">
-          <h2 className="font-display font-bold text-base text-slate-900 tracking-tight leading-tight">{profile.full_name || "Anonymous"}</h2>
+          <h2 className="font-display font-bold text-base text-brand-dark tracking-tight leading-tight">{profile.full_name || "Anonymous"}</h2>
           {isStudent && profile.university ? (
-            <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
-              <GraduationCap className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+            <div className="flex items-center gap-1.5 text-xs text-brand-dark/60 font-medium">
+              <GraduationCap className="h-3.5 w-3.5 text-brand-dark/40 shrink-0" />
               <span className="truncate">{profile.university}</span>
             </div>
           ) : !isStudent && profile.company_name ? (
-            <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
-              <Briefcase className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-              <span className="truncate">Recruiter at {profile.company_name}</span>
-            </div>
+             <div className="flex items-center gap-1.5 text-xs text-brand-dark/60 font-medium">
+               <Briefcase className="h-3.5 w-3.5 text-brand-dark/40 shrink-0" />
+               <span className="truncate">Recruiter at {profile.company_name}</span>
+             </div>
           ) : null}
         </div>
 
         {/* Contact info list */}
-        <div className="mt-4 pt-4 border-t border-slate-100 space-y-2.5 text-xs text-slate-600">
+        <div className="mt-4 pt-4 border-t border-brand-dark/5 space-y-2.5 text-xs text-brand-dark/70 font-medium">
           <div className="flex items-center gap-2">
-            <Mail className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-            <span className="truncate text-slate-700 font-medium">{profile.email}</span>
+            <Mail className="h-3.5 w-3.5 text-brand-dark/40 shrink-0" />
+            <span className="truncate">{profile.email}</span>
           </div>
 
           <div className="flex items-center gap-2">
-            <Phone className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-            <span className="text-slate-700 font-medium">{profile.phone || "No phone contact"}</span>
+            <Phone className="h-3.5 w-3.5 text-brand-dark/40 shrink-0" />
+            <span>{profile.phone || "No phone contact"}</span>
           </div>
         </div>
 
         {/* Skills Tag Section */}
         {isStudent && (
-          <div className="mt-4 pt-4 border-t border-slate-100 space-y-4">
+          <div className="mt-4 pt-4 border-t border-brand-dark/5 space-y-4">
             <div>
-              <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Core Skills</h3>
+              <h3 className="text-[10px] font-bold uppercase tracking-wider text-brand-dark/40">Core Skills</h3>
               {profile.skills && profile.skills.length > 0 ? (
-                <div className="mt-2 flex flex-wrap gap-1">
+                <div className="mt-2 flex flex-wrap gap-1.5">
                   {profile.skills.map((s: string) => (
-                    <span key={s} className="rounded bg-indigo-50/70 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700 border border-indigo-100/50 shadow-sm">
+                    <span key={s} className="rounded-md bg-brand-beige px-2 py-1 text-[10px] font-bold text-brand-dark border border-brand-dark/10">
                       {s}
                     </span>
                   ))}
                 </div>
               ) : (
-                <p className="mt-1.5 text-[10px] italic text-slate-400">No skills listed.</p>
+                <p className="mt-1.5 text-[11px] italic text-brand-dark/50 font-medium">No skills listed.</p>
               )}
             </div>
-            <Link to="/my/resume" className="w-full inline-flex h-9 items-center justify-center rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-bold text-white shadow-sm transition-all">
+            <Link to="/my/resume" className="w-full inline-flex h-10 items-center justify-center rounded-xl bg-brand-dark hover:bg-black text-xs font-bold text-white shadow-sm transition-all mt-2">
               Build / View Resume
             </Link>
           </div>

@@ -2,7 +2,7 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AuthGate } from "@/components/auth-gate";
-import { DashboardHeader } from "@/components/dashboard-header";
+import { DashboardLayout } from "@/components/dashboard-layout";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -272,12 +272,7 @@ function Page() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-20 print:bg-white print:pb-0">
-      {/* Header hidden on print */}
-      <div className="print:hidden">
-        <DashboardHeader />
-      </div>
-
+    <DashboardLayout>
       <div className="mx-auto max-w-3xl px-6 py-10 print:px-0 print:py-0">
         
         {/* Back Link and Action Row (print:hidden) */}
@@ -575,6 +570,6 @@ function Page() {
         </DialogContent>
       </Dialog>
 
-    </div>
+    </DashboardLayout>
   );
 }

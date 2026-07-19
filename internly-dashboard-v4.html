@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Internly — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --amber:#F2B544;
+    --amber-deep:#E6A62E;
+    --amber-tint:#FCEACB;
+    --ink:#17140F;
+    --ink-2:#211D15;
+    --ink-soft:#2A251C;
+    --cream:#FAF7EF;
+    --stone:#F1ECDD;
+    --paper:#FFFFFF;
+    --line:#EBE2CC;
+    --line-dark:rgba(255,255,255,0.09);
+    --muted:#8A8172;
+    --muted-2:#6B6459;
+    --good:#3E7A52;
+    --good-tint:#E3EFE3;
+    --wait:#B98A2E;
+    --wait-tint:#FBF0DA;
+    --info:#3D5A99;
+    --info-tint:#E7EBF6;
+    --radius-lg:24px;
+    --radius-md:16px;
+    --shadow: 0 1px 2px rgba(23,20,15,0.04), 0 10px 24px -14px rgba(23,20,15,0.16);
+    --sidebar-w:264px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:'Inter',sans-serif; background:var(--cream); color:var(--ink); -webkit-font-smoothing:antialiased;}
+  a{text-decoration:none; color:inherit; cursor:pointer;}
+  ::selection{background:var(--amber); color:var(--ink);}
+  .icon{width:19px; height:19px; stroke:currentColor; stroke-width:1.7; fill:none; stroke-linecap:round; stroke-linejoin:round; display:block;}
+  button{font-family:'Inter',sans-serif; cursor:pointer;}
+
+  /* ================= LAYOUT SHELL ================= */
+  .app{display:flex; min-height:100vh;}
+
+  /* ================= SIDEBAR (unchanged) ================= */
+  .sidebar{width:var(--sidebar-w); flex-shrink:0; background:var(--ink); color:#fff; display:flex; flex-direction:column; position:sticky; top:0; height:100vh; padding:26px 20px;}
+  .side-logo{font-family:'Playfair Display', serif; font-style:italic; font-weight:600; font-size:23px; padding:6px 10px 28px;}
+  .side-logo span{color:var(--amber);}
+  .side-group{margin-bottom:22px;}
+  .side-label{font-size:10.5px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:rgba(255,255,255,0.35); padding:0 10px; margin-bottom:8px;}
+  .side-link{display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:11px; font-size:14px; font-weight:600; color:rgba(255,255,255,0.68); margin-bottom:2px; position:relative; border:none; background:none; width:100%; text-align:left;}
+  .side-link .icon{width:18px; height:18px; flex-shrink:0;}
+  .side-link .count{margin-left:auto; font-size:11px; font-weight:800; background:rgba(255,255,255,0.1); color:rgba(255,255,255,0.7); padding:2px 8px; border-radius:999px;}
+  .side-link.active{background:var(--amber); color:var(--ink);}
+  .side-link.active .count{background:rgba(23,20,15,0.14); color:var(--ink);}
+  .side-link:not(.active):hover{background:rgba(255,255,255,0.06); color:#fff;}
+  .side-spacer{flex:1;}
+  .side-promo{background:rgba(255,255,255,0.06); border:1px solid var(--line-dark); border-radius:16px; padding:18px; margin-top:8px;}
+  .side-promo .icon{color:var(--amber); width:22px; height:22px; margin-bottom:10px;}
+  .side-promo h4{font-size:13.5px; font-weight:800; line-height:1.35;}
+  .side-promo p{font-size:12px; color:rgba(255,255,255,0.5); margin-top:6px; line-height:1.5;}
+  .side-promo .go{font-size:12px; font-weight:800; color:var(--amber); margin-top:12px; display:inline-flex; align-items:center; gap:5px;}
+  .side-user{display:flex; align-items:center; gap:11px; padding:12px 10px; margin-top:16px; border-top:1px solid var(--line-dark); padding-top:18px;}
+  .side-avatar{width:36px; height:36px; border-radius:50%; background:var(--amber); color:var(--ink); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; flex-shrink:0;}
+  .side-user-name{font-size:13.5px; font-weight:700;}
+  .side-user-sub{font-size:11.5px; color:rgba(255,255,255,0.45);}
+
+  /* ================= MAIN ================= */
+  .main{flex:1; min-width:0;}
+  .topbar{display:flex; align-items:center; gap:16px; padding:22px 40px; background:var(--paper); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:20;}
+  .search-wrap{flex:1; max-width:480px; background:var(--stone); border-radius:999px; display:flex; align-items:center; gap:10px; padding:11px 18px;}
+  .search-wrap svg{color:var(--muted); flex-shrink:0; width:17px; height:17px;}
+  .search-wrap input{border:none; outline:none; background:transparent; flex:1; font-size:13.5px; font-family:'Inter',sans-serif; color:var(--ink);}
+  .search-wrap input::placeholder{color:var(--muted);}
+  .topbar-right{display:flex; align-items:center; gap:12px; margin-left:auto;}
+  .top-btn{width:38px; height:38px; border-radius:50%; background:var(--stone); display:flex; align-items:center; justify-content:center; color:var(--ink-soft); position:relative; flex-shrink:0; border:none;}
+  .top-btn .dot{position:absolute; top:8px; right:9px; width:6px; height:6px; border-radius:50%; background:#D6483A; border:1.5px solid var(--paper);}
+  .top-cta{background:var(--ink); color:#fff; font-size:13px; font-weight:700; padding:10px 18px; border-radius:999px; display:inline-flex; align-items:center; gap:7px; border:none;}
+
+  .content{padding:40px 44px 90px; max-width:1440px;}
+  .view{display:none;}
+  .view.active{display:block;}
+
+  /* Shared page header for sub-views */
+  .page-header{display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:28px; flex-wrap:wrap; gap:14px;}
+  .page-header h1{font-size:26px; font-weight:800; letter-spacing:-0.01em;}
+  .page-header .sub{font-size:13.5px; color:var(--muted-2); margin-top:5px; font-weight:500;}
+  .page-header-count{font-size:13px; font-weight:700; color:var(--muted-2); background:var(--stone); padding:8px 16px; border-radius:999px;}
+
+  /* Filter bar (Internships / News / Blog / Courses) */
+  .filter-bar{display:flex; align-items:center; gap:10px; margin-bottom:22px; flex-wrap:wrap;}
+  .filter-search{flex:1; min-width:220px; background:var(--paper); border:1px solid var(--line); border-radius:999px; display:flex; align-items:center; gap:9px; padding:11px 18px;}
+  .filter-search svg{color:var(--muted); width:16px; height:16px; flex-shrink:0;}
+  .filter-search input{border:none; outline:none; flex:1; font-size:13.5px; font-family:'Inter',sans-serif; background:transparent;}
+  .filter-chip{font-size:13px; font-weight:700; padding:10px 16px; border-radius:999px; background:var(--paper); border:1px solid var(--line); color:var(--ink-soft); display:inline-flex; align-items:center; gap:6px; white-space:nowrap;}
+  .filter-chip.active{background:var(--ink); color:#fff; border-color:var(--ink);}
+
+  .collection-tabs{display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap;}
+  .ctab{font-size:12.5px; font-weight:700; padding:9px 16px; border-radius:999px; color:var(--muted-2); background:var(--stone); border:none;}
+  .ctab.active{background:var(--ink); color:#fff;}
+
+  /* ================= HOME VIEW ================= */
+  .greeting{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:28px; flex-wrap:wrap; gap:10px;}
+  .greeting h1{font-size:26px; font-weight:800; letter-spacing:-0.01em;}
+  .greeting .date{font-size:13px; color:var(--muted-2); font-weight:600;}
+
+  .kpi-row{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-bottom:44px;}
+  .kpi{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius-md); padding:24px 24px 22px; box-shadow:var(--shadow);}
+  .kpi-top{display:flex; align-items:center; justify-content:space-between;}
+  .kpi-icon{width:38px; height:38px; border-radius:11px; background:var(--stone); display:flex; align-items:center; justify-content:center; color:var(--ink-soft);}
+  .kpi:first-child .kpi-icon{background:var(--amber-tint); color:var(--ink);}
+  .kpi-icon .icon{width:17px; height:17px;}
+  .kpi-trend{font-size:11.5px; font-weight:800; color:var(--good);}
+  .kpi-num{font-size:28px; font-weight:800; margin-top:18px; letter-spacing:-0.02em;}
+  .kpi-cap{font-size:12.5px; color:var(--muted-2); margin-top:4px; font-weight:600;}
+
+  .body-grid{display:grid; grid-template-columns:1fr 340px; gap:28px; align-items:start;}
+  .panel{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius-lg); box-shadow:var(--shadow); margin-bottom:28px;}
+  .panel-head{display:flex; align-items:center; justify-content:space-between; padding:30px 32px 6px;}
+  .panel-head h2{font-size:18px; font-weight:800;}
+  .panel-head .sub{font-size:12.5px; color:var(--muted-2); margin-top:4px; font-weight:500;}
+  .panel-link{font-size:12.5px; font-weight:700; color:var(--ink); display:inline-flex; align-items:center; gap:5px; flex-shrink:0; background:none; border:none;}
+  .panel-link .icon{width:13px; height:13px;}
+  .panel .collection-tabs{padding:20px 32px 0; margin-bottom:4px;}
+
+  .intern-list{padding:10px 20px 26px;}
+  .intern-row{display:flex; align-items:center; gap:18px; padding:22px 12px; border-top:1px solid var(--line);}
+  .intern-row:first-child{border-top:none;}
+  .intern-mark{width:46px; height:46px; border-radius:13px; background:var(--stone); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; flex-shrink:0;}
+  .intern-info{min-width:0; flex:1;}
+  .intern-role{font-size:15px; font-weight:800;}
+  .intern-meta{font-size:12.5px; color:var(--muted-2); margin-top:5px; font-weight:500;}
+  .intern-tags-inline{display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;}
+  .tag{font-size:11px; font-weight:700; color:var(--muted-2); background:var(--stone); padding:4px 10px; border-radius:999px;}
+  .tag.match{color:var(--amber-deep); background:var(--amber-tint);}
+  .intern-right{display:flex; flex-direction:column; align-items:flex-end; gap:10px; flex-shrink:0;}
+  .intern-stipend{font-size:13.5px; font-weight:800;}
+  .btn-mini{background:var(--ink); color:#fff; font-size:11.5px; font-weight:700; padding:9px 15px; border-radius:999px; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; border:none;}
+  .btn-mini.ghost{background:var(--paper); color:var(--ink); border:1px solid var(--line);}
+  .save-ico{width:34px; height:34px; border-radius:50%; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; color:var(--muted-2); flex-shrink:0; background:var(--paper);}
+
+  .stage-track{display:flex; padding:10px 32px 26px; gap:0;}
+  .stage{flex:1; position:relative; padding-right:20px;}
+  .stage:not(:last-child)::after{content:""; position:absolute; top:13px; right:0; width:20px; height:2px; background:repeating-linear-gradient(90deg, var(--line) 0 5px, transparent 5px 9px);}
+  .stage-dot-row{display:flex; align-items:center; gap:9px;}
+  .stage-dot{width:26px; height:26px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:11.5px; font-weight:800; background:var(--ink); color:var(--amber);}
+  .stage-name{font-size:13px; font-weight:700;}
+  .stage-count{font-size:11px; color:var(--muted-2); font-weight:600;}
+
+  .app-mini{display:flex; align-items:center; gap:16px; padding:18px 32px; border-top:1px solid var(--line);}
+  .app-mini:first-child{border-top:none;}
+  .app-mini:last-child{padding-bottom:28px;}
+  .app-mini .intern-mark{width:40px; height:40px; font-size:11px; border-radius:10px;}
+  .app-role-sm{font-size:14px; font-weight:700;}
+  .app-company-sm{font-size:12.5px; color:var(--muted-2); margin-top:3px;}
+  .app-date-sm{font-size:12px; color:var(--muted-2); font-weight:600; margin-left:auto; margin-right:16px; flex-shrink:0;}
+  .status-pill{font-size:11px; font-weight:700; padding:6px 12px; border-radius:999px; display:inline-flex; align-items:center; gap:5px; flex-shrink:0;}
+  .status-pill::before{content:""; width:5px; height:5px; border-radius:50%; background:currentColor;}
+  .status-pill.wait{background:var(--wait-tint); color:var(--wait);}
+  .status-pill.good{background:var(--good-tint); color:var(--good);}
+  .status-pill.info{background:var(--info-tint); color:var(--info);}
+
+  .course-row{display:flex; gap:18px; padding:20px 32px 30px; overflow-x:auto;}
+  .course-chip{flex:1; min-width:200px; background:var(--stone); border-radius:14px; padding:20px;}
+  .course-chip .icon{width:16px; height:16px;}
+  .course-chip-icon{width:34px; height:34px; border-radius:9px; background:var(--ink); color:var(--amber); display:flex; align-items:center; justify-content:center; margin-bottom:14px;}
+  .course-chip-name{font-size:13px; font-weight:800; line-height:1.3;}
+  .course-bar{height:5px; background:var(--line); border-radius:999px; margin-top:14px; overflow:hidden;}
+  .course-bar-fill{height:100%; background:var(--amber);}
+  .course-pct{font-size:11px; color:var(--muted-2); font-weight:700; margin-top:8px;}
+
+  /* Rail */
+  .rail-card{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius-md); padding:26px; box-shadow:var(--shadow); margin-bottom:22px;}
+  .rail-card h3{font-size:14.5px; font-weight:800; margin-bottom:3px;}
+  .rail-card .sub{font-size:11.5px; color:var(--muted-2); margin-bottom:18px; font-weight:500;}
+  .ring-mini{width:64px; height:64px; position:relative; flex-shrink:0;}
+  .ring-mini svg{transform:rotate(-90deg);}
+  .ring-mini-label{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800;}
+  .profile-widget{display:flex; align-items:center; gap:16px;}
+  .profile-todo{font-size:12px; color:var(--muted-2); font-weight:600; margin-top:2px;}
+  .profile-cta{font-size:12px; font-weight:800; color:var(--ink); margin-top:8px; display:inline-flex; align-items:center; gap:5px;}
+  .mini-item{display:flex; gap:12px; padding:14px 0; border-top:1px solid var(--line);}
+  .mini-item:first-child{border-top:none; padding-top:0;}
+  .mini-tag{font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.02em; color:var(--muted-2); background:var(--stone); padding:3px 8px; border-radius:6px; flex-shrink:0; height:fit-content; margin-top:1px;}
+  .mini-title{font-size:12.5px; font-weight:700; line-height:1.45;}
+  .mini-sub{font-size:11px; color:var(--muted); font-weight:600; margin-top:5px;}
+  .deadline-mini{display:flex; align-items:center; gap:12px; padding:14px 0; border-top:1px solid var(--line);}
+  .deadline-mini:first-child{border-top:none; padding-top:0;}
+  .deadline-date-mini{width:38px; height:38px; border-radius:10px; background:var(--stone); border:1px solid var(--line); display:flex; flex-direction:column; align-items:center; justify-content:center; flex-shrink:0;}
+  .deadline-date-mini .d{font-size:12.5px; font-weight:800; line-height:1;}
+  .deadline-date-mini .m{font-size:8px; font-weight:700; color:var(--muted-2); text-transform:uppercase;}
+  .deadline-title-mini{font-size:12.5px; font-weight:700;}
+  .deadline-sub-mini{font-size:11px; color:var(--muted-2); margin-top:2px;}
+  .rail-dark{background:var(--ink); color:#fff; border-radius:var(--radius-md); padding:24px; position:relative; overflow:hidden; margin-bottom:20px;}
+  .rail-dark::after{content:""; position:absolute; right:-40px; top:-40px; width:150px; height:150px; border-radius:50%; background:radial-gradient(circle, rgba(242,181,68,0.28), transparent 70%);}
+  .rail-dark h3{font-size:15px; font-weight:800; position:relative; z-index:1; line-height:1.35;}
+  .rail-dark p{font-size:12px; color:rgba(255,255,255,0.55); margin-top:8px; line-height:1.55; position:relative; z-index:1;}
+  .rail-dark .go{margin-top:14px; font-size:12px; font-weight:800; color:var(--amber); display:inline-flex; align-items:center; gap:5px; position:relative; z-index:1;}
+
+  /* ================= INTERNSHIPS VIEW (full listing) ================= */
+  .intern-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:18px;}
+  .intern-card{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius-md); padding:24px; box-shadow:var(--shadow);}
+  .intern-card-top{display:flex; align-items:center; justify-content:space-between;}
+  .intern-card-role{font-size:15.5px; font-weight:800; margin-top:16px;}
+  .intern-card-meta{font-size:12.5px; color:var(--muted-2); margin-top:5px; font-weight:500;}
+  .intern-card-tags{display:flex; gap:6px; margin-top:14px; flex-wrap:wrap;}
+  .intern-card-foot{display:flex; align-items:center; justify-content:space-between; margin-top:18px; padding-top:16px; border-top:1px solid var(--line);}
+  .load-more-wrap{text-align:center; margin-top:8px;}
+  .btn-load{background:var(--paper); border:1px solid var(--line); color:var(--ink); font-weight:700; font-size:13.5px; padding:13px 28px; border-radius:999px;}
+
+  /* ================= APPLICATIONS VIEW ================= */
+  .apps-panel{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius-lg); box-shadow:var(--shadow);}
+  .apps-full-row{display:flex; align-items:center; gap:16px; padding:20px 30px; border-top:1px solid var(--line);}
+  .apps-full-row:first-child{border-top:none;}
+
+  /* ================= SAVED VIEW ================= */
+  .saved-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
+  .saved-card{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius-md); padding:22px; box-shadow:var(--shadow); position:relative;}
+  .saved-remove{position:absolute; top:16px; right:16px; width:28px; height:28px; border-radius:50%; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; color:var(--muted-2); background:var(--paper);}
+  .saved-type{font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.03em; color:var(--muted-2); background:var(--stone); padding:4px 9px; border-radius:6px; display:inline-block;}
+  .saved-card-title{font-size:14.5px; font-weight:800; margin-top:14px; padding-right:24px; line-height:1.4;}
+  .saved-card-sub{font-size:12.5px; color:var(--muted-2); margin-top:6px;}
+
+  /* ================= NEWS / BLOG VIEW ================= */
+  .news-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px;}
+  .news-card{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius-md); overflow:hidden; box-shadow:var(--shadow); display:flex; flex-direction:column;}
+  .news-thumb{height:150px; display:flex; align-items:center; justify-content:center; position:relative;}
+  .news-thumb .icon{width:30px; height:30px; color:rgba(23,20,15,0.28);}
+  .news-thumb.t1{background:linear-gradient(135deg,#F6D48B,#F2B544);}
+  .news-thumb.t2{background:linear-gradient(135deg,#DCE7E0,#B9CFC2);}
+  .news-thumb.t3{background:linear-gradient(135deg,#F0E4CE,#D9C79E);}
+  .news-thumb.t4{background:linear-gradient(135deg,#E4D9E8,#C7B3D0);}
+  .news-thumb.t5{background:linear-gradient(135deg,#D9E3EC,#B7C9DA);}
+  .news-thumb.t6{background:linear-gradient(135deg,#F2E0D5,#E3BFA6);}
+  .news-cat{position:absolute; top:13px; left:13px; background:rgba(255,255,255,0.88); font-size:10.5px; font-weight:800; padding:5px 11px; border-radius:999px; color:var(--ink);}
+  .news-body{padding:20px;}
+  .news-title{font-size:14.5px; font-weight:800; line-height:1.4;}
+  .news-excerpt{font-size:12.5px; color:var(--muted-2); margin-top:8px; line-height:1.55;}
+  .news-meta{font-size:11.5px; color:var(--muted); font-weight:600; margin-top:14px;}
+
+  .blog-list{display:flex; flex-direction:column; gap:16px;}
+  .blog-row{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius-md); box-shadow:var(--shadow); display:flex; gap:22px; padding:20px;}
+  .blog-thumb{width:180px; height:120px; border-radius:12px; flex-shrink:0; display:flex; align-items:center; justify-content:center;}
+  .blog-thumb .icon{width:28px; height:28px; color:rgba(23,20,15,0.3);}
+  .blog-content{flex:1; display:flex; flex-direction:column;}
+  .blog-cat{font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.03em; color:var(--amber-deep); margin-bottom:8px;}
+  .blog-title{font-size:16px; font-weight:800; line-height:1.35;}
+  .blog-excerpt{font-size:13px; color:var(--muted-2); margin-top:8px; line-height:1.6; flex:1;}
+  .blog-meta{font-size:11.5px; color:var(--muted); font-weight:600; margin-top:14px;}
+
+  /* ================= COURSES VIEW ================= */
+  .course-card-full{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius-md); padding:24px; box-shadow:var(--shadow); display:flex; flex-direction:column;}
+  .course-card-icon{width:44px; height:44px; border-radius:12px; background:var(--ink); color:var(--amber); display:flex; align-items:center; justify-content:center;}
+  .course-card-full .course-card-name{font-size:15px; font-weight:800; margin-top:16px;}
+  .course-card-full .course-card-desc{font-size:12.5px; color:var(--muted-2); margin-top:8px; line-height:1.55; flex:1;}
+  .course-card-full .course-card-meta{font-size:11.5px; color:var(--muted); font-weight:600; margin-top:14px;}
+  .course-cards-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
+
+  @media (max-width: 1180px){
+    .body-grid{grid-template-columns:1fr;}
+    .kpi-row{grid-template-columns:repeat(2,1fr);}
+    .intern-grid, .saved-grid, .news-grid, .course-cards-grid{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (max-width: 860px){
+    .sidebar{display:none;}
+    .content{padding:28px 20px 60px;}
+    .topbar{padding:18px 20px;}
+    .intern-grid, .saved-grid, .news-grid, .course-cards-grid{grid-template-columns:1fr;}
+    .blog-row{flex-direction:column;}
+    .blog-thumb{width:100%; height:160px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="side-logo">internly<span>.</span></div>
+
+    <div class="side-group">
+      <button class="side-link active" data-view="view-home" onclick="showView(this)"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Home</button>
+      <button class="side-link" data-view="view-internships" onclick="showView(this)"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>Internships<span class="count">312</span></button>
+      <button class="side-link" data-view="view-applications" onclick="showView(this)"><svg class="icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Applications<span class="count">18</span></button>
+      <button class="side-link" data-view="view-saved" onclick="showView(this)"><svg class="icon" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>Saved<span class="count">12</span></button>
+    </div>
+
+    <div class="side-group">
+      <div class="side-label">Learn</div>
+      <button class="side-link" data-view="view-news" onclick="showView(this)"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 8l6 4-6 4z"/></svg>Tech News</button>
+      <button class="side-link" data-view="view-blog" onclick="showView(this)"><svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>Blog</button>
+      <button class="side-link" data-view="view-courses" onclick="showView(this)"><svg class="icon" viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/></svg>Courses<span class="count">3</span></button>
+    </div>
+
+    <div class="side-spacer"></div>
+
+    <div class="side-promo">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      <h4>Book a mock interview</h4>
+      <p>Practice with a mentor before your next real one.</p>
+      <div class="go">Book free session <svg class="icon" style="width:12px;height:12px" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+    </div>
+
+    <div class="side-user">
+      <div class="side-avatar">J</div>
+      <div><div class="side-user-name">John Carter</div><div class="side-user-sub">Profile 76% complete</div></div>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <div class="main">
+
+    <div class="topbar">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" placeholder="Search internships, companies, or skills">
+      </div>
+      <div class="topbar-right">
+        <button class="top-btn"><svg class="icon" viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg><span class="dot"></span></button>
+        <button class="top-cta" onclick="showView(document.querySelector('[data-view=view-internships]'))">Browse internships <svg class="icon" style="width:13px;height:13px" viewBox="0 0 24 24"><path d="M7 17L17 7M7 7h10v10"/></svg></button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ============================================================ -->
+      <!-- HOME VIEW — overview summary of everything                    -->
+      <!-- ============================================================ -->
+      <div id="view-home" class="view active">
+        <div class="greeting"><h1>Good evening, John</h1><div class="date">Sunday, July 19</div></div>
+
+        <div class="kpi-row">
+          <div class="kpi"><div class="kpi-top"><div class="kpi-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div><span class="kpi-trend">+4 this week</span></div><div class="kpi-num">18</div><div class="kpi-cap">Active applications</div></div>
+          <div class="kpi"><div class="kpi-top"><div class="kpi-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div><span class="kpi-trend">2 this week</span></div><div class="kpi-num">5</div><div class="kpi-cap">Interviews scheduled</div></div>
+          <div class="kpi"><div class="kpi-top"><div class="kpi-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg></div><span class="kpi-trend">+3 today</span></div><div class="kpi-num">12</div><div class="kpi-cap">Saved internships</div></div>
+          <div class="kpi"><div class="kpi-top"><div class="kpi-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M2.05 12a9.94 9.94 0 0119.9 0"/><circle cx="12" cy="12" r="3"/></svg></div><span class="kpi-trend">+31%</span></div><div class="kpi-num">247</div><div class="kpi-cap">Profile views</div></div>
+        </div>
+
+        <div class="body-grid">
+          <div class="main-col">
+
+            <div class="panel">
+              <div class="panel-head">
+                <div><h2>Recommended for you</h2><div class="sub">A preview — see the full list in Internships</div></div>
+                <button class="panel-link" onclick="showView(document.querySelector('[data-view=view-internships]'))">View all <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+              </div>
+              <div class="intern-list">
+                <div class="intern-row">
+                  <div class="intern-mark">FX</div>
+                  <div class="intern-info"><div class="intern-role">Frontend Engineering Intern</div><div class="intern-meta">Flux Systems · Remote · 3 months</div><div class="intern-tags-inline"><span class="tag match">92% match</span></div></div>
+                  <div class="intern-right"><div class="intern-stipend">$1,800/mo</div><div class="btn-mini">Apply <svg class="icon" style="width:11px;height:11px" viewBox="0 0 24 24"><path d="M7 17L17 7M7 7h10v10"/></svg></div></div>
+                </div>
+                <div class="intern-row">
+                  <div class="intern-mark">NB</div>
+                  <div class="intern-info"><div class="intern-role">Backend Engineering Intern</div><div class="intern-meta">Nimbus Cloud · Bengaluru · 6 months</div><div class="intern-tags-inline"><span class="tag match">88% match</span></div></div>
+                  <div class="intern-right"><div class="intern-stipend">$2,100/mo</div><div class="btn-mini">Apply <svg class="icon" style="width:11px;height:11px" viewBox="0 0 24 24"><path d="M7 17L17 7M7 7h10v10"/></svg></div></div>
+                </div>
+                <div class="intern-row">
+                  <div class="intern-mark">HL</div>
+                  <div class="intern-info"><div class="intern-role">Growth Marketing Intern</div><div class="intern-meta">Harlow & Co. · Remote · 2 months</div><div class="intern-tags-inline"><span class="tag match">81% match</span></div></div>
+                  <div class="intern-right"><div class="intern-stipend">$1,200/mo</div><div class="btn-mini">Apply <svg class="icon" style="width:11px;height:11px" viewBox="0 0 24 24"><path d="M7 17L17 7M7 7h10v10"/></svg></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <div><h2>Your applications</h2><div class="sub">A preview — manage everything in Applications</div></div>
+                <button class="panel-link" onclick="showView(document.querySelector('[data-view=view-applications]'))">View all <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+              </div>
+              <div class="stage-track">
+                <div class="stage"><div class="stage-dot-row"><div class="stage-dot">7</div><div><div class="stage-name">Applied</div><div class="stage-count">Awaiting review</div></div></div></div>
+                <div class="stage"><div class="stage-dot-row"><div class="stage-dot">4</div><div><div class="stage-name">Screening</div><div class="stage-count">Recruiter review</div></div></div></div>
+                <div class="stage"><div class="stage-dot-row"><div class="stage-dot">5</div><div><div class="stage-name">Interview</div><div class="stage-count">1–3 rounds</div></div></div></div>
+                <div class="stage"><div class="stage-dot-row"><div class="stage-dot">2</div><div><div class="stage-name">Offer</div><div class="stage-count">Decision pending</div></div></div></div>
+              </div>
+              <div class="app-mini"><div class="intern-mark">KA</div><div><div class="app-role-sm">Data Science Intern</div><div class="app-company-sm">Kestrel Analytics</div></div><span class="status-pill good">Final round Jul 21</span></div>
+              <div class="app-mini"><div class="intern-mark">NL</div><div><div class="app-role-sm">UX Research Intern</div><div class="app-company-sm">Northlane Studio</div></div><span class="status-pill wait">Screening</span></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <div><h2>Continue learning</h2><div class="sub">A preview — browse all in Courses</div></div>
+                <button class="panel-link" onclick="showView(document.querySelector('[data-view=view-courses]'))">View all <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+              </div>
+              <div class="course-row">
+                <div class="course-chip"><div class="course-chip-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div class="course-chip-name">UX Fundamentals for Interns</div><div class="course-bar"><div class="course-bar-fill" style="width:64%"></div></div><div class="course-pct">64% complete</div></div>
+                <div class="course-chip"><div class="course-chip-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg></div><div class="course-chip-name">Git & GitHub for Beginners</div><div class="course-bar"><div class="course-bar-fill" style="width:30%"></div></div><div class="course-pct">30% complete</div></div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="rail">
+            <div class="rail-card">
+              <div class="profile-widget">
+                <div class="ring-mini"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" stroke="#EBE2CC" stroke-width="7" fill="none"/><circle cx="32" cy="32" r="27" stroke="#F2B544" stroke-width="7" fill="none" stroke-dasharray="170" stroke-dashoffset="41" stroke-linecap="round"/></svg><div class="ring-mini-label">76%</div></div>
+                <div><h3 style="margin-bottom:2px;">Profile strength</h3><div class="profile-todo">Add a portfolio link to reach 90%</div><div class="profile-cta">Complete profile <svg class="icon" style="width:11px;height:11px" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div>
+              </div>
+            </div>
+
+            <div class="rail-card">
+              <h3>Tech news</h3><div class="sub">A preview — see all in Tech News</div>
+              <div class="mini-item"><span class="mini-tag">AI</span><div><div class="mini-title">How small teams ship AI features without a research budget</div><div class="mini-sub">6 min · Today</div></div></div>
+              <div class="mini-item"><span class="mini-tag">Tools</span><div><div class="mini-title">5 developer tools trending on GitHub this month</div><div class="mini-sub">3 min · 2 days ago</div></div></div>
+            </div>
+
+            <div class="rail-card">
+              <h3>Upcoming deadlines</h3><div class="sub">This week</div>
+              <div class="deadline-mini"><div class="deadline-date-mini"><div class="d">21</div><div class="m">Jul</div></div><div><div class="deadline-title-mini">Kestrel Analytics — final round</div><div class="deadline-sub-mini">3:00 PM interview</div></div></div>
+              <div class="deadline-mini"><div class="deadline-date-mini"><div class="d">24</div><div class="m">Jul</div></div><div><div class="deadline-title-mini">Northlane Studio</div><div class="deadline-sub-mini">Application closes</div></div></div>
+            </div>
+
+            <div class="rail-dark">
+              <h3>Career resources, built for interns</h3>
+              <p>Guides, mock interviews, and portfolio reviews from industry pros.</p>
+              <div class="go">Explore resources <svg class="icon" style="width:12px;height:12px" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- INTERNSHIPS VIEW                                              -->
+      <!-- ============================================================ -->
+      <div id="view-internships" class="view">
+        <div class="page-header"><div><h1>Internships</h1><div class="sub">312 open roles matched to your profile</div></div><div class="page-header-count">312 results</div></div>
+        <div class="filter-bar">
+          <div class="filter-search"><svg class="icon" style="width:16px;height:16px" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input placeholder="Role, company, or skill"></div>
+          <span class="filter-chip active">All</span>
+          <span class="filter-chip">Remote</span>
+          <span class="filter-chip">Engineering</span>
+          <span class="filter-chip">Design</span>
+          <span class="filter-chip">Marketing</span>
+        </div>
+        <div class="collection-tabs">
+          <span class="ctab active">For You</span><span class="ctab">Near You</span><span class="ctab">Closing Soon</span><span class="ctab">Top Companies</span>
+        </div>
+        <div class="intern-grid">
+          <div class="intern-card"><div class="intern-card-top"><div class="intern-mark">FX</div><div class="save-ico"><svg class="icon" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg></div></div><div class="intern-card-role">Frontend Engineering Intern</div><div class="intern-card-meta">Flux Systems · Remote · 3 months</div><div class="intern-card-tags"><span class="tag match">92% match</span><span class="tag">React</span></div><div class="intern-card-foot"><div class="intern-stipend">$1,800/mo</div><div class="btn-mini">Apply</div></div></div>
+          <div class="intern-card"><div class="intern-card-top"><div class="intern-mark">NB</div><div class="save-ico"><svg class="icon" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg></div></div><div class="intern-card-role">Backend Engineering Intern</div><div class="intern-card-meta">Nimbus Cloud · Bengaluru · 6 months</div><div class="intern-card-tags"><span class="tag match">88% match</span><span class="tag">Node.js</span></div><div class="intern-card-foot"><div class="intern-stipend">$2,100/mo</div><div class="btn-mini">Apply</div></div></div>
+          <div class="intern-card"><div class="intern-card-top"><div class="intern-mark">HL</div><div class="save-ico"><svg class="icon" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg></div></div><div class="intern-card-role">Growth Marketing Intern</div><div class="intern-card-meta">Harlow & Co. · Remote · 2 months</div><div class="intern-card-tags"><span class="tag match">81% match</span><span class="tag">SEO</span></div><div class="intern-card-foot"><div class="intern-stipend">$1,200/mo</div><div class="btn-mini">Apply</div></div></div>
+          <div class="intern-card"><div class="intern-card-top"><div class="intern-mark">PV</div><div class="save-ico"><svg class="icon" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg></div></div><div class="intern-card-role">Data Analyst Intern</div><div class="intern-card-meta">Pivot Labs · Hybrid · 4 months</div><div class="intern-card-tags"><span class="tag match">76% match</span><span class="tag">Python</span></div><div class="intern-card-foot"><div class="intern-stipend">$1,650/mo</div><div class="btn-mini">Apply</div></div></div>
+          <div class="intern-card"><div class="intern-card-top"><div class="intern-mark">WR</div><div class="save-ico"><svg class="icon" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg></div></div><div class="intern-card-role">Product Design Intern</div><div class="intern-card-meta">Wren Interactive · Remote · 3 months</div><div class="intern-card-tags"><span class="tag match">74% match</span><span class="tag">Figma</span></div><div class="intern-card-foot"><div class="intern-stipend">$1,750/mo</div><div class="btn-mini">Apply</div></div></div>
+          <div class="intern-card"><div class="intern-card-top"><div class="intern-mark">KA</div><div class="save-ico"><svg class="icon" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg></div></div><div class="intern-card-role">Data Science Intern</div><div class="intern-card-meta">Kestrel Analytics · Hybrid · 6 months</div><div class="intern-card-tags"><span class="tag match">70% match</span><span class="tag">Python</span></div><div class="intern-card-foot"><div class="intern-stipend">$2,000/mo</div><div class="btn-mini">Apply</div></div></div>
+        </div>
+        <div class="load-more-wrap"><button class="btn-load">Load more internships</button></div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- APPLICATIONS VIEW                                             -->
+      <!-- ============================================================ -->
+      <div id="view-applications" class="view">
+        <div class="page-header"><div><h1>Applications</h1><div class="sub">Track and manage every application in one place</div></div><div class="page-header-count">18 total</div></div>
+        <div class="filter-bar">
+          <span class="filter-chip active">All (18)</span>
+          <span class="filter-chip">Applied (7)</span>
+          <span class="filter-chip">Screening (4)</span>
+          <span class="filter-chip">Interview (5)</span>
+          <span class="filter-chip">Offer (2)</span>
+        </div>
+        <div class="apps-panel">
+          <div class="stage-track" style="padding-top:24px;">
+            <div class="stage"><div class="stage-dot-row"><div class="stage-dot">7</div><div><div class="stage-name">Applied</div><div class="stage-count">Awaiting review</div></div></div></div>
+            <div class="stage"><div class="stage-dot-row"><div class="stage-dot">4</div><div><div class="stage-name">Screening</div><div class="stage-count">Recruiter review</div></div></div></div>
+            <div class="stage"><div class="stage-dot-row"><div class="stage-dot">5</div><div><div class="stage-name">Interview</div><div class="stage-count">1–3 rounds</div></div></div></div>
+            <div class="stage"><div class="stage-dot-row"><div class="stage-dot">2</div><div><div class="stage-name">Offer</div><div class="stage-count">Decision pending</div></div></div></div>
+          </div>
+          <div class="apps-full-row"><div class="intern-mark">FX</div><div><div class="app-role-sm">Product Design Intern</div><div class="app-company-sm">Flux Systems</div></div><div class="app-date-sm">Applied Jul 6</div><span class="status-pill good">Offer</span></div>
+          <div class="apps-full-row"><div class="intern-mark">NB</div><div><div class="app-role-sm">Backend Engineering Intern</div><div class="app-company-sm">Nimbus Cloud</div></div><div class="app-date-sm">Applied Jul 10</div><span class="status-pill info">Interview — Round 2</span></div>
+          <div class="apps-full-row"><div class="intern-mark">KA</div><div><div class="app-role-sm">Data Science Intern</div><div class="app-company-sm">Kestrel Analytics</div></div><div class="app-date-sm">Applied Jul 11</div><span class="status-pill good">Final round Jul 21</span></div>
+          <div class="apps-full-row"><div class="intern-mark">HL</div><div><div class="app-role-sm">Growth Marketing Intern</div><div class="app-company-sm">Harlow & Co.</div></div><div class="app-date-sm">Applied Jul 12</div><span class="status-pill wait">Screening</span></div>
+          <div class="apps-full-row"><div class="intern-mark">NL</div><div><div class="app-role-sm">UX Research Intern</div><div class="app-company-sm">Northlane Studio</div></div><div class="app-date-sm">Applied Jul 14</div><span class="status-pill wait">Screening</span></div>
+          <div class="apps-full-row"><div class="intern-mark">PV</div><div><div class="app-role-sm">Data Analyst Intern</div><div class="app-company-sm">Pivot Labs</div></div><div class="app-date-sm">Applied Jul 15</div><span class="status-pill wait">Applied</span></div>
+          <div class="apps-full-row"><div class="intern-mark">WR</div><div><div class="app-role-sm">Product Design Intern</div><div class="app-company-sm">Wren Interactive</div></div><div class="app-date-sm">Applied Jul 16</div><span class="status-pill wait">Applied</span></div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- SAVED VIEW                                                    -->
+      <!-- ============================================================ -->
+      <div id="view-saved" class="view">
+        <div class="page-header"><div><h1>Saved</h1><div class="sub">Internships, articles, and posts you've bookmarked</div></div><div class="page-header-count">12 saved</div></div>
+        <div class="filter-bar">
+          <span class="filter-chip active">All</span>
+          <span class="filter-chip">Internships</span>
+          <span class="filter-chip">Blog</span>
+          <span class="filter-chip">Tech news</span>
+        </div>
+        <div class="saved-grid">
+          <div class="saved-card"><div class="saved-remove">✕</div><span class="saved-type">Internship</span><div class="saved-card-title">Data Analyst Intern — Pivot Labs</div><div class="saved-card-sub">Hybrid · $1,650/mo · Saved 2 days ago</div></div>
+          <div class="saved-card"><div class="saved-remove">✕</div><span class="saved-type">Blog</span><div class="saved-card-title">The rise of async internships</div><div class="saved-card-sub">Internly Editorial · Saved 4 days ago</div></div>
+          <div class="saved-card"><div class="saved-remove">✕</div><span class="saved-type">Internship</span><div class="saved-card-title">Product Design Intern — Wren Interactive</div><div class="saved-card-sub">Remote · $1,750/mo · Saved 1 week ago</div></div>
+          <div class="saved-card"><div class="saved-remove">✕</div><span class="saved-type">Tech news</span><div class="saved-card-title">Inside a real technical interview loop</div><div class="saved-card-sub">6 min read · Saved 1 week ago</div></div>
+          <div class="saved-card"><div class="saved-remove">✕</div><span class="saved-type">Internship</span><div class="saved-card-title">Data Science Intern — Kestrel Analytics</div><div class="saved-card-sub">Hybrid · $2,000/mo · Saved 1 week ago</div></div>
+          <div class="saved-card"><div class="saved-remove">✕</div><span class="saved-type">Blog</span><div class="saved-card-title">Negotiating your first stipend</div><div class="saved-card-sub">Internly Editorial · Saved 2 weeks ago</div></div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- TECH NEWS VIEW                                                -->
+      <!-- ============================================================ -->
+      <div id="view-news" class="view">
+        <div class="page-header"><div><h1>Tech news & trends</h1><div class="sub">What the industry's talking about today</div></div><div class="page-header-count">8 stories today</div></div>
+        <div class="filter-bar">
+          <span class="filter-chip active">All</span>
+          <span class="filter-chip">AI</span>
+          <span class="filter-chip">Career</span>
+          <span class="filter-chip">Tools</span>
+          <span class="filter-chip">Startups</span>
+        </div>
+        <div class="news-grid">
+          <div class="news-card"><div class="news-thumb t1"><span class="news-cat">AI</span><svg class="icon" viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg></div><div class="news-body"><div class="news-title">How small teams are shipping AI features without a research budget</div><div class="news-excerpt">The lightweight tooling stack startups use to compete with much larger labs.</div><div class="news-meta">6 min read · Today</div></div></div>
+          <div class="news-card"><div class="news-thumb t2"><span class="news-cat">Career</span><svg class="icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2"/><circle cx="10" cy="7" r="4"/></svg></div><div class="news-body"><div class="news-title">What recruiters actually look at in the first 7 seconds</div><div class="news-excerpt">40 campus recruiters walk through their resume screening process.</div><div class="news-meta">4 min read · Yesterday</div></div></div>
+          <div class="news-card"><div class="news-thumb t3"><span class="news-cat">Tools</span><svg class="icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/></svg></div><div class="news-body"><div class="news-title">5 developer tools trending on GitHub this month</div><div class="news-excerpt">From lightweight build tools to a new take on state management.</div><div class="news-meta">3 min read · 2 days ago</div></div></div>
+          <div class="news-card"><div class="news-thumb t4"><span class="news-cat">Startups</span><svg class="icon" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div><div class="news-body"><div class="news-title">Why more startups are hiring interns before their first engineer</div><div class="news-excerpt">A look at lean early-stage hiring strategy.</div><div class="news-meta">5 min read · 3 days ago</div></div></div>
+          <div class="news-card"><div class="news-thumb t5"><span class="news-cat">AI</span><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg></div><div class="news-body"><div class="news-title">The internship interview questions everyone's asking about AI</div><div class="news-excerpt">What technical interviewers actually want to hear.</div><div class="news-meta">7 min read · 4 days ago</div></div></div>
+          <div class="news-card"><div class="news-thumb t6"><span class="news-cat">Tools</span><svg class="icon" viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg></div><div class="news-body"><div class="news-title">The design tools worth learning before your first internship</div><div class="news-excerpt">What hiring managers expect you to already know.</div><div class="news-meta">4 min read · 5 days ago</div></div></div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- BLOG VIEW                                                     -->
+      <!-- ============================================================ -->
+      <div id="view-blog" class="view">
+        <div class="page-header"><div><h1>Blog</h1><div class="sub">Career advice and stories from the Internly editorial team</div></div><div class="page-header-count">24 posts</div></div>
+        <div class="blog-list">
+          <div class="blog-row">
+            <div class="blog-thumb" style="background:linear-gradient(135deg,#F6D48B,#F2B544);"><svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></div>
+            <div class="blog-content"><div class="blog-cat">Career</div><div class="blog-title">The rise of async internships — and what it means for you</div><div class="blog-excerpt">More companies are running fully remote, async-first internship programs. Here's how to stand out when there's no office to walk into.</div><div class="blog-meta">Internly Editorial · 7 min read · 2 days ago</div></div>
+          </div>
+          <div class="blog-row">
+            <div class="blog-thumb" style="background:linear-gradient(135deg,#DCE7E0,#B9CFC2);"><svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+            <div class="blog-content"><div class="blog-cat">Interviews</div><div class="blog-title">Inside a real technical interview loop</div><div class="blog-excerpt">We followed one candidate through all four rounds of a backend internship interview — what worked, what didn't, and what we'd do differently.</div><div class="blog-meta">Internly Editorial · 9 min read · 5 days ago</div></div>
+          </div>
+          <div class="blog-row">
+            <div class="blog-thumb" style="background:linear-gradient(135deg,#F0E4CE,#D9C79E);"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+            <div class="blog-content"><div class="blog-cat">Money</div><div class="blog-title">Negotiating your first stipend, without the awkwardness</div><div class="blog-excerpt">A script-free guide to talking about pay as a first-time intern, including what's actually negotiable.</div><div class="blog-meta">Internly Editorial · 6 min read · 1 week ago</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- COURSES VIEW                                                  -->
+      <!-- ============================================================ -->
+      <div id="view-courses" class="view">
+        <div class="page-header"><div><h1>Courses</h1><div class="sub">Skill up while you apply</div></div><div class="page-header-count">3 in progress</div></div>
+
+        <div class="panel-head" style="padding:0 0 12px;"><h2 style="font-size:15px;">Continue where you left off</h2></div>
+        <div class="course-cards-grid" style="margin-bottom:36px;">
+          <div class="course-card-full"><div class="course-card-icon"><svg class="icon" style="width:20px;height:20px" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div class="course-card-name">UX Fundamentals for Interns</div><div class="course-card-desc">6 modules · Internly Learning</div><div class="course-bar" style="margin-top:16px;"><div class="course-bar-fill" style="width:64%"></div></div><div class="course-pct">64% complete</div></div>
+          <div class="course-card-full"><div class="course-card-icon"><svg class="icon" style="width:20px;height:20px" viewBox="0 0 24 24"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg></div><div class="course-card-name">Git & GitHub for Beginners</div><div class="course-card-desc">4 modules · Internly Learning</div><div class="course-bar" style="margin-top:16px;"><div class="course-bar-fill" style="width:30%"></div></div><div class="course-pct">30% complete</div></div>
+          <div class="course-card-full"><div class="course-card-icon"><svg class="icon" style="width:20px;height:20px" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div><div class="course-card-name">Ace Your Technical Interview</div><div class="course-card-desc">8 modules · Internly Learning</div><div class="course-bar" style="margin-top:16px;"><div class="course-bar-fill" style="width:12%"></div></div><div class="course-pct">12% complete</div></div>
+        </div>
+
+        <div class="panel-head" style="padding:0 0 12px;"><h2 style="font-size:15px;">Browse more courses</h2></div>
+        <div class="course-cards-grid">
+          <div class="course-card-full"><div class="course-card-icon"><svg class="icon" style="width:20px;height:20px" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/></svg></div><div class="course-card-name">SQL for Data Interns</div><div class="course-card-desc">Learn to query and shape real datasets, from joins to window functions.</div><div class="course-card-meta">5 modules · Beginner</div></div>
+          <div class="course-card-full"><div class="course-card-icon"><svg class="icon" style="width:20px;height:20px" viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg></div><div class="course-card-name">Personal Branding on LinkedIn</div><div class="course-card-desc">Build a profile that gets recruiter attention before you even apply.</div><div class="course-card-meta">3 modules · Beginner</div></div>
+          <div class="course-card-full"><div class="course-card-icon"><svg class="icon" style="width:20px;height:20px" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><div class="course-card-name">Public Speaking for Presentations</div><div class="course-card-desc">Practical techniques for demo days, standups, and team presentations.</div><div class="course-card-meta">4 modules · Intermediate</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  function showView(el){
+    var viewId = el.getAttribute('data-view');
+    document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
+    document.getElementById(viewId).classList.add('active');
+    document.querySelectorAll('.side-link').forEach(function(l){ l.classList.remove('active'); });
+    var match = document.querySelector('.side-link[data-view="'+viewId+'"]');
+    if(match){ match.classList.add('active'); }
+    document.querySelector('.main').scrollTo(0,0);
+    window.scrollTo(0,0);
+  }
+</script>
+
+</body>
+</html>

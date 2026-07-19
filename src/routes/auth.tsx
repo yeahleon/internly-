@@ -62,45 +62,44 @@ function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-brand-beige">
       <div className="mx-auto grid min-h-screen max-w-7xl px-6 py-10 lg:grid-cols-2 lg:gap-16">
         {/* Left brand panel */}
-        <div className="hidden flex-col justify-between rounded-3xl bg-primary p-10 text-primary-foreground lg:flex">
-          <Link to="/" className="flex items-center gap-2 font-display text-lg font-bold">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary-foreground/10">
-              <Briefcase className="h-4 w-4" />
+        <div className="hidden flex-col justify-between rounded-3xl bg-brand-yellow p-10 text-brand-dark lg:flex shadow-sm border border-brand-dark/5">
+          <Link to="/" className="flex items-center select-none">
+            <span className="font-serif text-[32px] italic font-semibold tracking-tight text-brand-dark">
+              internly.
             </span>
-            Internly
           </Link>
           <div>
-            <h2 className="font-serif text-5xl italic leading-tight">
-              "The best career opportunities <span className="not-italic font-display">start</span> with the right first step."
+            <h2 className="font-serif text-6xl italic leading-tight mb-2">
+              "The best <span className="not-italic font-display font-semibold">career</span> starts here."
             </h2>
-            <p className="mt-6 text-sm text-primary-foreground/60">Join thousands of students and recruiters building the future together.</p>
+            <p className="mt-6 text-base font-medium text-brand-dark/70">Join thousands of students and recruiters building the future together.</p>
           </div>
-          <div className="text-xs text-primary-foreground/50">© {new Date().getFullYear()} Internly</div>
+          <div className="text-sm font-medium text-brand-dark/50">© {new Date().getFullYear()} Internly</div>
         </div>
 
         {/* Right form panel */}
         <div className="flex items-center justify-center">
-          <div className="w-full max-w-md">
-            <Link to="/" className="mb-8 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground lg:hidden">
-              ← Back
+          <div className="w-full max-w-md bg-white p-8 rounded-3xl shadow-sm border border-brand-dark/5">
+            <Link to="/" className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-brand-dark/50 hover:text-brand-dark lg:hidden">
+              ← Back to Home
             </Link>
-            <h1 className="font-display text-3xl font-bold tracking-tight">Welcome to Internly</h1>
-            <p className="mt-2 text-sm text-muted-foreground">Sign in to your account or create a new one.</p>
+            <h1 className="font-display text-3xl font-bold tracking-tight text-brand-dark">Welcome back</h1>
+            <p className="mt-2 text-sm font-medium text-brand-dark/50">Sign in to your account or create a new one.</p>
 
             <Tabs value={tab} onValueChange={(v) => setTab(v as "signin" | "signup")} className="mt-8">
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="signin">Sign in</TabsTrigger>
-                <TabsTrigger value="signup">Create account</TabsTrigger>
+              <TabsList className="grid w-full grid-cols-2 bg-brand-beige border border-brand-dark/5 rounded-xl p-1">
+                <TabsTrigger value="signin" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-brand-dark font-medium">Sign in</TabsTrigger>
+                <TabsTrigger value="signup" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-brand-dark font-medium">Create account</TabsTrigger>
               </TabsList>
 
               <TabsContent value="signin" className="mt-6">
-                <form onSubmit={signIn} className="space-y-4">
-                  <Field label="Email" type="email" value={email} onChange={setEmail} placeholder="you@example.com" required />
-                  <Field label="Password" type="password" value={password} onChange={setPassword} placeholder="••••••••" required />
-                  <Button type="submit" disabled={loading} className="w-full" size="lg">
+                <form onSubmit={signIn} className="space-y-5">
+                  <Field label="Email" type="email" value={email} onChange={setEmail} placeholder="you@example.com" required className="border-brand-dark/10 focus-visible:ring-brand-yellow" />
+                  <Field label="Password" type="password" value={password} onChange={setPassword} placeholder="••••••••" required className="border-brand-dark/10 focus-visible:ring-brand-yellow" />
+                  <Button type="submit" disabled={loading} className="w-full bg-brand-dark text-white hover:bg-black rounded-xl h-11 font-semibold mt-2" size="lg">
                     {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     Sign in
                   </Button>
@@ -108,25 +107,19 @@ function AuthPage() {
               </TabsContent>
 
               <TabsContent value="signup" className="mt-6">
-                <form onSubmit={signUp} className="space-y-4">
-                  <div>
-                    <Label className="mb-2 block">I am a</Label>
-                    <RadioGroup value={role} onValueChange={(v) => setRole(v as "student" | "recruiter")} className="grid grid-cols-2 gap-3">
-                      <RoleTile value="student" label="Student" desc="Find & apply" icon={GraduationCap} active={role === "student"} />
-                      <RoleTile value="recruiter" label="Recruiter" desc="Post & hire" icon={Briefcase} active={role === "recruiter"} />
-                    </RadioGroup>
-                  </div>
-                  <Field label="Full name" value={fullName} onChange={setFullName} placeholder="Jane Doe" required />
+                <form onSubmit={signUp} className="space-y-5">
+                  <Field label="Full name" value={fullName} onChange={setFullName} placeholder="Jane Doe" required className="border-brand-dark/10 focus-visible:ring-brand-yellow" />
                   <Field
-                    label={role === "recruiter" ? "Company name" : "University / School"}
+                    label="University / School"
                     value={org}
                     onChange={setOrg}
-                    placeholder={role === "recruiter" ? "Northwind Labs" : "MIT"}
+                    placeholder="MIT"
                     required
+                    className="border-brand-dark/10 focus-visible:ring-brand-yellow"
                   />
-                  <Field label="Email" type="email" value={email} onChange={setEmail} placeholder="you@example.com" required />
-                  <Field label="Password" type="password" value={password} onChange={setPassword} placeholder="At least 6 characters" required />
-                  <Button type="submit" disabled={loading} className="w-full" size="lg">
+                  <Field label="Email" type="email" value={email} onChange={setEmail} placeholder="you@example.com" required className="border-brand-dark/10 focus-visible:ring-brand-yellow" />
+                  <Field label="Password" type="password" value={password} onChange={setPassword} placeholder="At least 6 characters" required className="border-brand-dark/10 focus-visible:ring-brand-yellow" />
+                  <Button type="submit" disabled={loading} className="w-full bg-brand-dark text-white hover:bg-black rounded-xl h-11 font-semibold mt-2" size="lg">
                     {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     Create account
                   </Button>
@@ -143,19 +136,8 @@ function AuthPage() {
 function Field({ label, value, onChange, ...rest }: { label: string; value: string; onChange: (v: string) => void } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value">) {
   return (
     <div>
-      <Label className="mb-1.5 block">{label}</Label>
+      <Label className="mb-1.5 block font-medium text-brand-dark">{label}</Label>
       <Input value={value} onChange={(e) => onChange(e.target.value)} {...rest} />
     </div>
-  );
-}
-
-function RoleTile({ value, label, desc, icon: Icon, active }: { value: string; label: string; desc: string; icon: typeof Briefcase; active: boolean }) {
-  return (
-    <label className={`cursor-pointer rounded-xl border p-4 transition-all ${active ? "border-primary bg-accent/10" : "border-border hover:border-foreground/30"}`}>
-      <RadioGroupItem value={value} className="sr-only" />
-      <Icon className={`h-5 w-5 ${active ? "text-accent" : "text-muted-foreground"}`} />
-      <div className="mt-2 font-display font-semibold">{label}</div>
-      <div className="text-xs text-muted-foreground">{desc}</div>
-    </label>
   );
 }

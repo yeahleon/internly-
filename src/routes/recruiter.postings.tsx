@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AuthGate } from "@/components/auth-gate";
-import { DashboardHeader } from "@/components/dashboard-header";
+import { DashboardLayout } from "@/components/dashboard-layout";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { PlusCircle, MapPin, Eye, EyeOff, Trash2 } from "lucide-react";
@@ -35,8 +35,7 @@ function Page() {
   };
 
   return (
-    <div className="min-h-screen">
-      <DashboardHeader />
+    <DashboardLayout>
       <div className="mx-auto max-w-6xl px-6 py-10">
         <div className="mb-8 flex items-center justify-between">
           <div>
@@ -82,6 +81,6 @@ function Page() {
           </div>
         )}
       </div>
-    </div>
+    </DashboardLayout>
   );
 }

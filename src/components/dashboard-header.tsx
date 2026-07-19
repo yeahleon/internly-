@@ -88,34 +88,31 @@ export function DashboardHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border bg-card">
+    <header className="sticky top-0 z-40 w-full border-b border-brand-dark/10 bg-white shadow-sm">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
         <div className="flex items-center gap-6">
-          <Link to="/dashboard" className="flex items-center gap-1 select-none">
-            <svg className="h-6 w-6 text-blue-600" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 1L14.2 9.8L23 12L14.2 14.2L12 23L9.8 14.2L1 12L9.8 9.8L12 1Z" />
-            </svg>
-            <span className="font-display font-extrabold text-xl tracking-tighter text-slate-900">
-              intern<span className="text-blue-600">ly.</span>
+          <Link to="/dashboard" className="flex items-center select-none">
+            <span className="font-serif text-[26px] italic font-semibold tracking-tight text-brand-dark">
+              internly.
             </span>
           </Link>
 
           <nav className="hidden items-center gap-6 md:flex">
             {isStudent && (
               <>
-                <Link to="/internships" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground" activeProps={{ className: "text-foreground font-semibold" }}>
+                <Link to="/internships" className="text-sm font-medium text-brand-dark/60 transition-colors hover:text-brand-dark" activeProps={{ className: "text-brand-dark font-semibold" }}>
                   Browse Jobs
                 </Link>
-                <Link to="/my/resume" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground" activeProps={{ className: "text-foreground font-semibold" }}>
+                <Link to="/my/resume" className="text-sm font-medium text-brand-dark/60 transition-colors hover:text-brand-dark" activeProps={{ className: "text-brand-dark font-semibold" }}>
                   My Resume
                 </Link>
-                <Link to="/my/applications" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground" activeProps={{ className: "text-foreground font-semibold" }}>
+                <Link to="/my/applications" className="text-sm font-medium text-brand-dark/60 transition-colors hover:text-brand-dark" activeProps={{ className: "text-brand-dark font-semibold" }}>
                   Applications
                 </Link>
-                <Link to="/my/offers" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground" activeProps={{ className: "text-foreground font-semibold" }}>
+                <Link to="/my/offers" className="text-sm font-medium text-brand-dark/60 transition-colors hover:text-brand-dark" activeProps={{ className: "text-brand-dark font-semibold" }}>
                   Offers
                 </Link>
-                <Link to="/my/certificates" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground" activeProps={{ className: "text-foreground font-semibold" }}>
+                <Link to="/my/certificates" className="text-sm font-medium text-brand-dark/60 transition-colors hover:text-brand-dark" activeProps={{ className: "text-brand-dark font-semibold" }}>
                   Certificates
                 </Link>
               </>
@@ -123,20 +120,20 @@ export function DashboardHeader() {
 
             {isRecruiter && (
               <>
-                <Link to="/recruiter/postings" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground" activeProps={{ className: "text-foreground font-semibold" }}>
+                <Link to="/recruiter/postings" className="text-sm font-medium text-brand-dark/60 transition-colors hover:text-brand-dark" activeProps={{ className: "text-brand-dark font-semibold" }}>
                   Our Postings
                 </Link>
-                <Link to="/recruiter/applications" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground" activeProps={{ className: "text-foreground font-semibold" }}>
+                <Link to="/recruiter/applications" className="text-sm font-medium text-brand-dark/60 transition-colors hover:text-brand-dark" activeProps={{ className: "text-brand-dark font-semibold" }}>
                   Candidate Applications
                 </Link>
-                <Link to="/recruiter/certificates" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground" activeProps={{ className: "text-foreground font-semibold" }}>
+                <Link to="/recruiter/certificates" className="text-sm font-medium text-brand-dark/60 transition-colors hover:text-brand-dark" activeProps={{ className: "text-brand-dark font-semibold" }}>
                   Issue Credentials
                 </Link>
               </>
             )}
 
             {profile?.role === "admin" && (
-              <Link to="/admin" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground" activeProps={{ className: "text-foreground font-semibold" }}>
+              <Link to="/admin" className="text-sm font-medium text-brand-dark/60 transition-colors hover:text-brand-dark" activeProps={{ className: "text-brand-dark font-semibold" }}>
                 Admin Panel
               </Link>
             )}
@@ -147,7 +144,7 @@ export function DashboardHeader() {
           {user && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="flex h-9 w-9 items-center justify-center rounded-full bg-accent/20 text-accent border border-accent/30 hover:bg-accent/30 transition-colors">
+                <button className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-yellow/30 text-brand-dark border border-brand-dark/10 hover:bg-brand-yellow/50 transition-colors">
                   {profile?.full_name ? (
                     <span className="font-display text-sm font-bold uppercase">{profile.full_name[0]}</span>
                   ) : (
@@ -155,11 +152,11 @@ export function DashboardHeader() {
                   )}
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuContent align="end" className="w-56 border-brand-dark/10 shadow-sm">
                 <DropdownMenuLabel>
-                  <div className="text-xs text-muted-foreground">Logged in as</div>
-                  <div className="truncate text-sm font-semibold">{profile?.full_name || profile?.email}</div>
-                  <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-accent/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-accent">
+                  <div className="text-xs text-brand-dark/60 font-medium">Logged in as</div>
+                  <div className="truncate text-sm font-semibold text-brand-dark">{profile?.full_name || profile?.email}</div>
+                  <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-brand-yellow/30 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-brand-dark border border-brand-dark/10">
                     <Shield className="h-3 w-3" /> {profile?.role}
                   </div>
                 </DropdownMenuLabel>

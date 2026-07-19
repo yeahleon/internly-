@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AuthGate } from "@/components/auth-gate";
-import { DashboardHeader } from "@/components/dashboard-header";
+import { DashboardLayout } from "@/components/dashboard-layout";
 import { useAuth } from "@/hooks/use-auth";
 import { StatusBadge } from "./dashboard";
 
@@ -19,8 +19,7 @@ function Page() {
   });
 
   return (
-    <div className="min-h-screen">
-      <DashboardHeader />
+    <DashboardLayout>
       <div className="mx-auto max-w-5xl px-6 py-10">
         <h1 className="font-display text-3xl font-bold tracking-tight">My applications</h1>
         <p className="mt-1 text-muted-foreground">Track every internship you've applied to.</p>
@@ -46,6 +45,6 @@ function Page() {
           )}
         </div>
       </div>
-    </div>
+    </DashboardLayout>
   );
 }
